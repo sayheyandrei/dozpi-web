@@ -29,8 +29,8 @@
                 <div class="status dark"><span>5:13</span><span class="status-icons"><img src="assets/imgMobileSignal.svg" alt=""><img src="assets/imgWifi.svg" alt=""><span class="battery">76</span></span></div>
                 <div class="app-pad">
                   <div class="app-date">Tuesday, Nov 24</div>
-                  <div class="app-top-heading"><h3><span class="remaining">4</span> of 5 doses remaining</h3><div class="app-icon"><img src="assets/imgNotification.svg" alt=""></div><div class="app-icon"><img src="assets/imgSettings.svg" alt=""></div></div>
-                  <div class="next-card"><div class="next-content"><small>Next dose</small><strong>Vitamin D3</strong><div>1 capsule ・ 08:00 ・ In 2 hours</div></div><i class="app-check active"></i></div>
+                  <div class="app-top-heading"><h3><span class="remaining">4</span> of <span class="dose-total">5</span> doses remaining</h3><div class="app-icon"><img src="assets/imgNotification.svg" alt=""></div><div class="app-icon"><img src="assets/imgSettings.svg" alt=""></div></div>
+                  <div class="daily-progress"><i></i><b></b><b></b><b></b><b></b><b></b></div><div class="next-card"><div class="next-content"><small>Next dose</small><strong>Magnesium</strong><div>Me ・ 08:00 ・ 1 tablet</div></div><i class="app-check disabled"></i></div>
                   <div class="app-button dark-button">Show timeline</div>
                 </div>
               </div>
@@ -38,8 +38,8 @@
                 <div class="app-section-title">Active treatments <span>See all</span></div>
                 <div class="treatment-card"><div class="treatment-main"><div class="treatment-day"><b>3</b><small>DAY</small></div><div><strong>Cold &amp; Flu</strong><small>Last temperature: <b class="red">37.8°C</b></small><small>Next check: <b>18:00</b></small></div><span class="circle-arrow">›</span></div><div class="dotted"></div><div class="app-button white-button">Add new record</div></div>
                 <div class="app-section-title meds-title">My medications <span>See all</span></div>
-                <div class="med-summary"><div class="med-symbol">✳</div><div><strong class="medicine-count">5 active medications</strong><small>View details</small></div><span class="circle-arrow">›</span></div>
-                <div class="added-preview"><span class="app-check taken">✓</span>New medication added</div>
+                <div class="med-summary"><div class="med-symbol">✳</div><div><strong class="medicine-count">5 active medications</strong></div><span class="circle-arrow">›</span></div>
+
               </div>
               <div class="app-footer"><div class="app-button lime-button hero-add">Add new<span class="tap-ripple"></span></div></div>
             </div>
@@ -47,18 +47,37 @@
               <div class="status light"><span>5:13</span><span class="status-icons"><img src="assets/imgMobileSignal1.svg" alt=""><img src="assets/imgWifi1.svg" alt=""><span class="battery">76</span></span></div>
               <div class="steps"><i></i><i></i><i></i></div>
               <div class="conversation">
-                <div class="bubble question chat-first">What would you like to add?</div>
-                <div class="chat-options first-options"><div class="chip filled">Medication<span class="tap-ripple"></span></div><div class="chip outline">Treatment</div></div>
-                <div class="bubble answer choose-answer">Add medication</div>
-                <div class="bubble question chat-method">Scan the package or enter medication details manually</div>
-                <div class="chat-options method-options"><div class="chip lime-button">Scan package</div><div class="chip white-button manual-choice">Enter manually<span class="tap-ripple"></span></div></div>
-                <div class="bubble answer manual-answer">Enter manually</div>
-                <div class="bubble question chat-name">What's the name of the medication?</div>
-                <div class="input-demo chat-name-input"><span>Vitamin D3</span><span class="caret"></span></div>
-                <div class="bubble question chat-dose">What dose do you take?</div>
-                <div class="chat-options dose-choice"><div class="chip white-button">1 capsule</div></div>
-                <div class="bubble question chat-time">When do you take it?</div>
-                <div class="chat-options time-choice"><div class="chip white-button">Every day</div><div class="chip white-button">08:00</div></div>
+                <div class="conversation-inner">
+                  <div class="bubble question" data-show="1">What would you like to add?</div>
+                  <div class="chat-options first-options" data-show="1" data-until="2"><div class="chip outline">Medication<span class="tap-ripple"></span></div><div class="chip outline">Treatment</div></div>
+                  <div class="bubble answer" data-show="3">Add medication</div>
+                  <div class="bubble question" data-show="3">Scan the package or enter medication details manually</div>
+                  <div class="chat-options method-options" data-show="3" data-until="4"><div class="chip lime-button">Scan package</div><div class="chip white-button manual-choice">Enter manually<span class="tap-ripple"></span></div></div>
+                  <div class="bubble answer" data-show="5">Enter manually</div>
+                  <div class="bubble question" data-show="5">Please check the information before continuing</div>
+                  <div class="check-fields" data-show="5" data-until="7">
+                    <div class="app-field"><span class="field-placeholder">Medication name</span><span class="typed-name">Vitamin D3</span></div>
+                    <div class="app-field"><span class="field-placeholder">Strength (e.g. 1000 IU)</span><span class="typed-strength">1000 IU</span></div>
+                    <div class="app-button lime-button check-continue">Continue<span class="tap-ripple"></span></div>
+                  </div>
+                  <div class="bubble answer" data-show="8">Vitamin D3, 1000 IU</div>
+                  <div class="bubble question" data-show="8">Choose when and how often to take this medication</div>
+                  <div class="schedule-fields" data-show="8">
+                    <div class="app-field-row"><div class="app-field"><span class="dose-value">1</span><i class="field-plus">+</i></div><div class="app-field">Capsule<i class="field-plus">+</i></div></div>
+                    <div class="app-field-row"><div class="app-field">Every day<i class="field-icon">▦</i></div><div class="app-field time-field"><span class="schedule-time">09:00</span><i class="field-icon">◷</i><span class="tap-ripple"></span></div></div>
+                    <div class="another-time"><i class="field-plus">+</i>Add another time</div>
+                    <div class="app-field-row"><div class="app-field">Nov 24, 2026<i class="field-icon">▦</i></div><div class="app-field">Ongoing<i class="field-icon">▦</i></div></div>
+                    <div class="app-field">Me<i class="field-plus">+</i></div>
+                    <div class="app-field reminder-field">Remind me to take it<span class="native-switch"></span></div>
+                    <div class="app-field">Remind at the time of dose<i class="field-plus">+</i></div>
+                  </div>
+                </div>
+              </div>
+              <div class="demo-wheel-backdrop"></div>
+              <div class="demo-wheel">
+                <div class="wheel-title">Time<span>×</span></div>
+                <div class="wheel-rows"><div class="wheel-selection"></div><div class="wheel-col wheel-hour"><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span></div><div class="wheel-col"><span>50</span><span>55</span><span>00</span><span>05</span><span>10</span></div></div>
+                <div class="wheel-actions"><div class="app-button lime-button">Apply</div><div class="app-button white-button">Cancel</div></div>
               </div>
               <div class="app-footer chat-footer"><div class="app-button chat-save">Add<span class="tap-ripple"></span></div><div class="app-button white-button">Cancel</div></div>
             </div>
@@ -73,7 +92,7 @@
       <div class="feature-copy content"><h2>Add medications<br><em>in seconds</em></h2><p>Simply scan the package or enter the details yourself.<br class="desktop-break"> Set your schedule and let Dozpi take care of the reminders.</p></div>
       <div class="feature-demo content add-demo" role="img" aria-label="Animated medication setup conversation." data-demo="feature-add" data-phase="0">
         <div class="feature-demo-inner" aria-hidden="true">
-          <div class="mini-chat"><div class="bubble question mini-question-one">What would you like to add?</div><div class="mini-choice"><span class="chip filled">Medication<span class="tap-ripple"></span></span><span class="chip outline">Treatment</span></div>
+          <div class="mini-chat"><div class="bubble question mini-question-one">What would you like to add?</div><div class="mini-choice"><span class="chip outline">Medication<span class="tap-ripple"></span></span><span class="chip outline">Treatment</span></div>
           <div class="bubble answer mini-answer">Add medication</div><div class="bubble question mini-question-two">Scan the package or enter medication details manually</div><div class="mini-method"><span class="chip lime-button">Scan package</span><span class="chip white-button">Enter manually</span></div></div>
         </div>
       </div><div class="pills-front" aria-hidden="true"></div>
@@ -85,7 +104,7 @@
         <div class="feature-demo-inner" aria-hidden="true">
           <div class="notification-time">08:00</div>
           <div class="notification"><div class="notification-header"><div class="notification-icon"><img src="assets/imgUnion.svg" alt=""></div><span>DOZPI</span><small>now</small></div><strong>Time to take your medication</strong><div>Vitamin D3 ・ 1 capsule</div><div class="notification-actions"><div class="notification-take">Mark as taken<span class="tap-ripple"></span></div><div>Remind in 10 min</div><div>Skip</div></div></div>
-          <div class="notification-done"><span>✓</span> Dose taken</div>
+
         </div>
       </div>
       <div class="feature-copy content"><h2>A little reminder<br><em>goes a long way</em></h2><p>Set reminders that fit your routine. Mark a dose as taken, skip it or get reminded a little later. Right from your Lock Screen.</p></div>
@@ -97,8 +116,8 @@
       <div class="feature-copy content"><h2>Every dose in<br><em>one timeline</em></h2><p>See what you’ve taken, what’s coming up and what you’ve missed. Look back at any day with a simple calendar view.</p></div>
       <div class="feature-demo content timeline-demo" role="img" aria-label="Animated calendar and timeline showing scheduled, taken and missed doses." data-demo="timeline" data-phase="0">
         <div class="feature-demo-inner" aria-hidden="true">
-          <div class="mini-calendar"><div class="mini-calendar-title">November 2026 <span>‹　›</span></div><div class="calendar-days"><div>Mon<b>23</b><i>••</i></div><div class="selected-day">Tue<b>24</b><i>•••</i></div><div>Wed<b>25</b><i>••</i></div><div>Thu<b>26</b><i>•••</i></div><div>Fri<b>27</b><i>••</i></div></div></div>
-          <div class="mini-timeline-rows"><div class="mini-dose"><span class="mini-check done">✓</span><div><strong>Vitamin D3</strong><small>08:00 ・ 1 capsule</small></div><span class="dose-label taken-label">Taken</span></div><div class="mini-dose"><span class="mini-check disabled"></span><div><strong>Magnesium</strong><small>19:00 ・ 1 tablet</small></div><span class="dose-label upcoming-label">Upcoming</span></div></div>
+          <div class="mini-calendar"><div class="mini-calendar-title">November 2026 <span>‹　›</span></div><div class="calendar-days"><div>M<b>23</b><i>••</i></div><div class="selected-day">T<b>24</b><i>•••</i></div><div>W<b>25</b><i>••</i></div><div>T<b>26</b><i>•••</i></div><div>F<b>27</b><i>••</i></div><div>S<b>28</b><i>••</i></div><div>S<b>29</b><i>••</i></div></div></div>
+          <div class="mini-timeline-rows"><div class="mini-dose"><span class="mini-check done">✓</span><div><strong>Vitamin D3</strong><small>08:00 ・ 1 capsule</small></div><span class="dose-label taken-label">Taken</span></div><div class="mini-dose"><span class="mini-check disabled"></span><div><strong>Magnesium</strong><small>19:00 ・ 1 tablet</small></div><span class="dose-label upcoming-label">In 2 hours</span></div></div>
         </div>
       </div><div class="pills-front" aria-hidden="true"></div>
     </section>
@@ -112,12 +131,12 @@
           <div class="status light"><span>5:13</span><span class="status-icons"><img src="assets/imgMobileSignal1.svg" alt=""><img src="assets/imgWifi1.svg" alt=""><span class="battery">76</span></span></div>
           <div class="timeline-heading"><span class="soft-icon">‹</span>Timeline<span class="soft-icon"><img src="assets/imgFilters.svg" alt=""></span></div>
           <div class="timeline-content">
-            <div class="today-heading"><h3>Today</h3><div class="soft-icon calendar-icon">▦</div></div>
-            <div class="timeline-tabs"><span class="med-tab">Medications</span><span class="treat-tab">Treatments<span class="tap-ripple"></span></span></div>
+
+            <div class="timeline-tabs"><div class="tab-indicator"></div><span class="today-tab">Today</span><span class="med-tab">Medications</span><span class="treat-tab">Treatments<span class="tap-ripple"></span></span></div>
             <div class="med-timeline">
               <div class="timeline-time">6:00</div>
-              <div class="timeline-row"><i class="app-check taken">✓</i><div><strong>Vitamin D3</strong><small>Me ・ 06:00 ・ 3 Drops</small></div><span class="tag accent-tag">Taken</span></div>
-              <div class="timeline-row"><i class="app-check disabled"></i><div><strong>Magnesium</strong><small>Anna ・ 06:30 ・ 1 capsule</small></div><span class="tag red-tag">Missed</span></div>
+              <div class="timeline-row"><i class="app-check taken">✓</i><div><strong>Vitamin D3</strong><small>Me ・ 06:00 ・ 3 drops</small></div><span class="tag accent-tag">Taken</span></div>
+              <div class="timeline-row"><i class="app-check disabled"></i><div><strong>Magnesium</strong><small>Anna ・ 06:30 ・ 1 capsule</small></div><span class="tag">Overdue</span></div>
               <div class="timeline-time">10:00</div>
               <div class="timeline-row"><i class="app-check disabled"></i><div><strong>Vitamin D3</strong><small>Me ・ 10:00 ・ 3 Drops</small></div><span class="tag">In 2 hours</span></div>
               <div class="timeline-time">19:00</div>
