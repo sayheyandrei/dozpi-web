@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d3823">
+  <meta name="description" content="Dozpi helps you keep track of medications, treatments and daily doses for yourself and the people you care about.">
+  <title>Dozpi. Did I take my meds?</title>
+  <link rel="icon" type="image/svg+xml" href="assets/imgUnion.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <main>
+    <section class="hero green-section" data-pills="hero">
+      <div class="pills-back" aria-hidden="true"></div>
+      <a class="wordmark content" href="#top" id="top" aria-label="Dozpi home"><img src="assets/imgLogo.svg" width="120" height="48" alt="Dozpi"></a>
+      <div class="hero-copy content">
+        <h1>Did I take <em>my meds?</em></h1>
+        <p>Keep track of your medications, treatments and daily doses.<br class="desktop-break"> For yourself and the people you care about.</p>
+        <button class="download" type="button" data-download><img src="assets/imgFrame.svg" alt="" width="40" height="40">Download for iOS</button>
+      </div>
+      <div class="phone content" role="img" aria-label="An animated preview of Dozpi showing how to add a medication and set its schedule." data-demo="add" data-phase="0">
+        <span class="phone-button left first"></span><span class="phone-button left second"></span><span class="phone-button right"></span>
+        <div class="phone-viewport">
+          <div class="phone-screen" aria-hidden="true">
+            <div class="app-home">
+              <div class="app-green">
+                <div class="status dark"><span>5:13</span><span class="status-icons"><img src="assets/imgMobileSignal.svg" alt=""><img src="assets/imgWifi.svg" alt=""><span class="battery">76</span></span></div>
+                <div class="app-pad">
+                  <div class="app-date">Tuesday, Nov 24</div>
+                  <div class="app-top-heading"><h3><span class="remaining">4</span> of 5 doses remaining</h3><div class="app-icon"><img src="assets/imgNotification.svg" alt=""></div><div class="app-icon"><img src="assets/imgSettings.svg" alt=""></div></div>
+                  <div class="next-card"><div class="next-content"><small>Next dose</small><strong>Vitamin D3</strong><div>1 capsule ・ 08:00 ・ In 2 hours</div></div><i class="app-check active"></i></div>
+                  <div class="app-button dark-button">Show timeline</div>
+                </div>
+              </div>
+              <div class="home-body app-pad">
+                <div class="app-section-title">Active treatments <span>See all</span></div>
+                <div class="treatment-card"><div class="treatment-main"><div class="treatment-day"><b>3</b><small>DAY</small></div><div><strong>Cold &amp; Flu</strong><small>Last temperature: <b class="red">37.8°C</b></small><small>Next check: <b>18:00</b></small></div><span class="circle-arrow">›</span></div><div class="dotted"></div><div class="app-button white-button">Add new record</div></div>
+                <div class="app-section-title meds-title">My medications <span>See all</span></div>
+                <div class="med-summary"><div class="med-symbol">✳</div><div><strong class="medicine-count">5 active medications</strong><small>View details</small></div><span class="circle-arrow">›</span></div>
+                <div class="added-preview"><span class="app-check taken">✓</span>New medication added</div>
+              </div>
+              <div class="app-footer"><div class="app-button lime-button hero-add">Add new<span class="tap-ripple"></span></div></div>
+            </div>
+            <div class="app-chat">
+              <div class="status light"><span>5:13</span><span class="status-icons"><img src="assets/imgMobileSignal1.svg" alt=""><img src="assets/imgWifi1.svg" alt=""><span class="battery">76</span></span></div>
+              <div class="steps"><i></i><i></i><i></i></div>
+              <div class="conversation">
+                <div class="bubble question chat-first">What would you like to add?</div>
+                <div class="chat-options first-options"><div class="chip filled">Medication<span class="tap-ripple"></span></div><div class="chip outline">Treatment</div></div>
+                <div class="bubble answer choose-answer">Add medication</div>
+                <div class="bubble question chat-method">Scan the package or enter medication details manually</div>
+                <div class="chat-options method-options"><div class="chip lime-button">Scan package</div><div class="chip white-button manual-choice">Enter manually<span class="tap-ripple"></span></div></div>
+                <div class="bubble answer manual-answer">Enter manually</div>
+                <div class="bubble question chat-name">What's the name of the medication?</div>
+                <div class="input-demo chat-name-input"><span>Vitamin D3</span><span class="caret"></span></div>
+                <div class="bubble question chat-dose">What dose do you take?</div>
+                <div class="chat-options dose-choice"><div class="chip white-button">1 capsule</div></div>
+                <div class="bubble question chat-time">When do you take it?</div>
+                <div class="chat-options time-choice"><div class="chip white-button">Every day</div><div class="chip white-button">08:00</div></div>
+              </div>
+              <div class="app-footer chat-footer"><div class="app-button chat-save">Add<span class="tap-ripple"></span></div><div class="app-button white-button">Cancel</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pills-front" aria-hidden="true"></div>
+    </section>
+
+    <section class="feature green-section" data-pills="add">
+      <div class="pills-back" aria-hidden="true"></div>
+      <div class="feature-copy content"><h2>Add medications<br><em>in seconds</em></h2><p>Simply scan the package or enter the details yourself.<br class="desktop-break"> Set your schedule and let Dozpi take care of the reminders.</p></div>
+      <div class="feature-demo content add-demo" role="img" aria-label="Animated medication setup conversation." data-demo="feature-add" data-phase="0">
+        <div class="feature-demo-inner" aria-hidden="true">
+          <div class="mini-chat"><div class="bubble question mini-question-one">What would you like to add?</div><div class="mini-choice"><span class="chip filled">Medication<span class="tap-ripple"></span></span><span class="chip outline">Treatment</span></div>
+          <div class="bubble answer mini-answer">Add medication</div><div class="bubble question mini-question-two">Scan the package or enter medication details manually</div><div class="mini-method"><span class="chip lime-button">Scan package</span><span class="chip white-button">Enter manually</span></div></div>
+        </div>
+      </div><div class="pills-front" aria-hidden="true"></div>
+    </section>
+
+    <section class="feature feature-reverse green-section" data-pills="reminder">
+      <div class="pills-back" aria-hidden="true"></div>
+      <div class="feature-demo content reminder-demo" role="img" aria-label="Animated example of a medication reminder with Mark as taken, Skip and Remind in 10 min." data-demo="reminder" data-phase="0">
+        <div class="feature-demo-inner" aria-hidden="true">
+          <div class="notification-time">08:00</div>
+          <div class="notification"><div class="notification-header"><div class="notification-icon"><img src="assets/imgUnion.svg" alt=""></div><span>DOZPI</span><small>now</small></div><strong>Time to take your medication</strong><div>Vitamin D3 ・ 1 capsule</div><div class="notification-actions"><div class="notification-take">Mark as taken<span class="tap-ripple"></span></div><div>Remind in 10 min</div><div>Skip</div></div></div>
+          <div class="notification-done"><span>✓</span> Dose taken</div>
+        </div>
+      </div>
+      <div class="feature-copy content"><h2>A little reminder<br><em>goes a long way</em></h2><p>Set reminders that fit your routine. Mark a dose as taken, skip it or get reminded a little later. Right from your Lock Screen.</p></div>
+      <div class="pills-front" aria-hidden="true"></div>
+    </section>
+
+    <section class="feature green-section" data-pills="timeline">
+      <div class="pills-back" aria-hidden="true"></div>
+      <div class="feature-copy content"><h2>Every dose in<br><em>one timeline</em></h2><p>See what you’ve taken, what’s coming up and what you’ve missed. Look back at any day with a simple calendar view.</p></div>
+      <div class="feature-demo content timeline-demo" role="img" aria-label="Animated calendar and timeline showing scheduled, taken and missed doses." data-demo="timeline" data-phase="0">
+        <div class="feature-demo-inner" aria-hidden="true">
+          <div class="mini-calendar"><div class="mini-calendar-title">November 2026 <span>‹　›</span></div><div class="calendar-days"><div>Mon<b>23</b><i>••</i></div><div class="selected-day">Tue<b>24</b><i>•••</i></div><div>Wed<b>25</b><i>••</i></div><div>Thu<b>26</b><i>•••</i></div><div>Fri<b>27</b><i>••</i></div></div></div>
+          <div class="mini-timeline-rows"><div class="mini-dose"><span class="mini-check done">✓</span><div><strong>Vitamin D3</strong><small>08:00 ・ 1 capsule</small></div><span class="dose-label taken-label">Taken</span></div><div class="mini-dose"><span class="mini-check disabled"></span><div><strong>Magnesium</strong><small>19:00 ・ 1 tablet</small></div><span class="dose-label upcoming-label">Upcoming</span></div></div>
+        </div>
+      </div><div class="pills-front" aria-hidden="true"></div>
+    </section>
+
+    <section class="recovery green-section" data-pills="recovery">
+      <div class="pills-back" aria-hidden="true"></div>
+      <div class="recovery-copy content"><h2>Follow your <em>recovery</em></h2><p>Keep medications, symptoms and health measurements together.<br class="desktop-break"> Track changes throughout your treatment and revisit your history anytime.</p></div>
+      <div class="phone content" role="img" aria-label="Animated Dozpi Timeline showing medication history and treatment measurements." data-demo="recovery" data-phase="0">
+        <span class="phone-button left first"></span><span class="phone-button left second"></span><span class="phone-button right"></span>
+        <div class="phone-viewport"><div class="phone-screen timeline-phone" aria-hidden="true">
+          <div class="status light"><span>5:13</span><span class="status-icons"><img src="assets/imgMobileSignal1.svg" alt=""><img src="assets/imgWifi1.svg" alt=""><span class="battery">76</span></span></div>
+          <div class="timeline-heading"><span class="soft-icon">‹</span>Timeline<span class="soft-icon"><img src="assets/imgFilters.svg" alt=""></span></div>
+          <div class="timeline-content">
+            <div class="today-heading"><h3>Today</h3><div class="soft-icon calendar-icon">▦</div></div>
+            <div class="timeline-tabs"><span class="med-tab">Medications</span><span class="treat-tab">Treatments<span class="tap-ripple"></span></span></div>
+            <div class="med-timeline">
+              <div class="timeline-time">6:00</div>
+              <div class="timeline-row"><i class="app-check taken">✓</i><div><strong>Vitamin D3</strong><small>Me ・ 06:00 ・ 3 Drops</small></div><span class="tag accent-tag">Taken</span></div>
+              <div class="timeline-row"><i class="app-check disabled"></i><div><strong>Magnesium</strong><small>Anna ・ 06:30 ・ 1 capsule</small></div><span class="tag red-tag">Missed</span></div>
+              <div class="timeline-time">10:00</div>
+              <div class="timeline-row"><i class="app-check disabled"></i><div><strong>Vitamin D3</strong><small>Me ・ 10:00 ・ 3 Drops</small></div><span class="tag">In 2 hours</span></div>
+              <div class="timeline-time">19:00</div>
+              <div class="timeline-row"><i class="app-check disabled"></i><div><strong>Vitamin D3</strong><small>Me ・ 19:00 ・ 3 Drops</small></div><span class="tag">In 13 hours</span></div>
+              <div class="timeline-row"><i class="app-check disabled"></i><div><strong>Magnesium</strong><small>Anna ・ 19:05 ・ 1 capsule</small></div><span class="tag">In 13 hours</span></div>
+              <div class="timeline-time">21:00</div>
+              <div class="timeline-row"><i class="app-check disabled"></i><div><strong>Vitamin D3</strong><small>Me ・ 21:00 ・ 3 Drops</small></div><span class="tag">In 15 hours</span></div>
+            </div>
+            <div class="treatment-timeline">
+              <div class="timeline-time">Cold &amp; Flu</div>
+              <div class="record-card"><span>09:00</span><strong>Temperature</strong><b>37.8°C</b><small>Me ・ Temperature</small></div>
+              <div class="record-card"><span>12:00</span><strong>Pain</strong><b>3 / 10</b><small>Me ・ Pain level</small></div>
+              <div class="record-card"><span>18:00</span><strong>Temperature</strong><b>37.1°C</b><small>Me ・ Temperature</small></div>
+            </div>
+          </div>
+          <div class="timeline-add">+</div>
+        </div></div>
+      </div><div class="pills-front" aria-hidden="true"></div>
+    </section>
+
+    <section class="pricing green-section" id="pricing">
+      <div class="pricing-panel content"><h2>Pay once<br>and keep forever</h2><p>All features included. No subscriptions,<br class="desktop-break"> hidden fees or in-app purchases.</p><div class="price">0.99€</div><button class="download" type="button" data-download><img src="assets/imgFrame.svg" alt="" width="40" height="40">Download for iOS</button></div>
+    </section>
+
+    <section class="faq green-section" aria-label="Frequently asked questions" data-pills="faq">
+      <div class="pills-back" aria-hidden="true"></div>
+      <div class="faq-list content">
+        <details><summary>Is Dozpi a subscription?<img src="assets/imgDropdown.svg" alt=""></summary><p>No. Dozpi is a one-time purchase. All of its features are included.</p></details>
+        <details><summary>Do I need an account?<img src="assets/imgDropdown.svg" alt=""></summary><p>No registration or Dozpi account is needed. You can get started directly on your iPhone.</p></details>
+        <details><summary>Does Dozpi work offline?<img src="assets/imgDropdown.svg" alt=""></summary><p>Yes. Medication schedules, treatment records and local reminders work without an internet connection.</p></details>
+        <details><summary>Can I manage medications for my family?<img src="assets/imgDropdown.svg" alt=""></summary><p>Yes. Create individual profiles for the people you care about and manage their medication records on your device.</p></details>
+        <details><summary>Can I add medications by taking a photo?<img src="assets/imgDropdown.svg" alt=""></summary><p>Yes. Scan a medication package to help fill in its details, or enter them manually. Review the details before saving.</p></details>
+        <details><summary>Where is my health data stored?<img src="assets/imgDropdown.svg" alt=""></summary><p>Dozpi stores records locally on your iPhone. Version 1.0 does not sync them to Dozpi servers or through CloudKit.</p></details>
+        <details><summary>Can I protect my information?<img src="assets/imgDropdown.svg" alt=""></summary><p>You can protect access to the app with a passcode and optional Face ID or Touch ID. When the app passcode is on, certain quick actions are restricted.</p></details>
+      </div><div class="pills-front" aria-hidden="true"></div>
+    </section>
+
+    <section class="closing green-section" data-pills="closing">
+      <div class="pills-back" aria-hidden="true"></div>
+      <img class="blister content" src="assets/blister.webp" width="800" height="800" loading="lazy" alt="A single white capsule in a blister pack">
+      <div class="closing-copy content"><h2>One less thing <em>to remember</em></h2><p>Make medication tracking part of your everyday routine.</p><button class="download" type="button" data-download><img src="assets/imgFrame.svg" alt="" width="40" height="40">Download for iOS</button></div>
+      <div class="pills-front" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <img class="brand-mark" src="assets/imgUnion.svg" width="60" height="66" alt="Dozpi">
+    <nav aria-label="Footer"><button type="button" data-info="privacy">Privacy Policy</button><button type="button" data-info="terms">Terms of Use</button><button type="button" data-info="support">Support</button><button type="button" data-info="contact">Contact</button></nav>
+    <p>Dozpi is a medication tracking and reminder tool. It does not provide medical advice, diagnosis or treatment.<br class="desktop-break"> Always follow the instructions of your healthcare professional.</p>
+    <p>© 2026 Dozpi. All rights reserved.</p>
+  </footer>
+
+  <dialog class="info-dialog" id="info-dialog" aria-labelledby="dialog-title">
+    <button class="dialog-close" type="button" aria-label="Close">×</button>
+    <h2 id="dialog-title"></h2><p id="dialog-text"></p>
+    <button type="button" class="dialog-ok">OK</button>
+  </dialog>
+</body>
+</html>

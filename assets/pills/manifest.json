@@ -1,0 +1,182 @@
+[
+  {
+    "src": "assets/pills/capsule-01.webp",
+    "width": 306,
+    "height": 427,
+    "type": "capsule"
+  },
+  {
+    "src": "assets/pills/capsule-02.webp",
+    "width": 375,
+    "height": 372,
+    "type": "capsule"
+  },
+  {
+    "src": "assets/pills/capsule-03.webp",
+    "width": 440,
+    "height": 196,
+    "type": "capsule"
+  },
+  {
+    "src": "assets/pills/capsule-04.webp",
+    "width": 182,
+    "height": 437,
+    "type": "capsule"
+  },
+  {
+    "src": "assets/pills/capsule-05.webp",
+    "width": 440,
+    "height": 401,
+    "type": "capsule"
+  },
+  {
+    "src": "assets/pills/capsule-06.webp",
+    "width": 392,
+    "height": 275,
+    "type": "capsule"
+  },
+  {
+    "src": "assets/pills/capsule-07.webp",
+    "width": 364,
+    "height": 289,
+    "type": "capsule"
+  },
+  {
+    "src": "assets/pills/capsule-08.webp",
+    "width": 401,
+    "height": 315,
+    "type": "capsule"
+  },
+  {
+    "src": "assets/pills/capsule-09.webp",
+    "width": 383,
+    "height": 304,
+    "type": "capsule"
+  },
+  {
+    "src": "assets/pills/capsule-10.webp",
+    "width": 436,
+    "height": 208,
+    "type": "capsule"
+  },
+  {
+    "src": "assets/pills/tablet-01.webp",
+    "width": 363,
+    "height": 314,
+    "type": "tablet"
+  },
+  {
+    "src": "assets/pills/tablet-02.webp",
+    "width": 376,
+    "height": 363,
+    "type": "tablet"
+  },
+  {
+    "src": "assets/pills/tablet-03.webp",
+    "width": 376,
+    "height": 389,
+    "type": "tablet"
+  },
+  {
+    "src": "assets/pills/tablet-04.webp",
+    "width": 263,
+    "height": 408,
+    "type": "tablet"
+  },
+  {
+    "src": "assets/pills/tablet-05.webp",
+    "width": 440,
+    "height": 423,
+    "type": "tablet"
+  },
+  {
+    "src": "assets/pills/tablet-06.webp",
+    "width": 343,
+    "height": 290,
+    "type": "tablet"
+  },
+  {
+    "src": "assets/pills/tablet-07.webp",
+    "width": 356,
+    "height": 242,
+    "type": "tablet"
+  },
+  {
+    "src": "assets/pills/tablet-08.webp",
+    "width": 372,
+    "height": 357,
+    "type": "tablet"
+  },
+  {
+    "src": "assets/pills/tablet-09.webp",
+    "width": 356,
+    "height": 318,
+    "type": "tablet"
+  },
+  {
+    "src": "assets/pills/tablet-10.webp",
+    "width": 382,
+    "height": 271,
+    "type": "tablet"
+  },
+  {
+    "src": "assets/pills/softgel-01.webp",
+    "width": 359,
+    "height": 354,
+    "type": "softgel"
+  },
+  {
+    "src": "assets/pills/softgel-02.webp",
+    "width": 370,
+    "height": 392,
+    "type": "softgel"
+  },
+  {
+    "src": "assets/pills/softgel-03.webp",
+    "width": 357,
+    "height": 267,
+    "type": "softgel"
+  },
+  {
+    "src": "assets/pills/softgel-04.webp",
+    "width": 257,
+    "height": 415,
+    "type": "softgel"
+  },
+  {
+    "src": "assets/pills/softgel-05.webp",
+    "width": 440,
+    "height": 358,
+    "type": "softgel"
+  },
+  {
+    "src": "assets/pills/softgel-06.webp",
+    "width": 354,
+    "height": 248,
+    "type": "softgel"
+  },
+  {
+    "src": "assets/pills/softgel-07.webp",
+    "width": 337,
+    "height": 248,
+    "type": "softgel"
+  },
+  {
+    "src": "assets/pills/softgel-08.webp",
+    "width": 396,
+    "height": 345,
+    "type": "softgel"
+  },
+  {
+    "src": "assets/pills/softgel-09.webp",
+    "width": 340,
+    "height": 290,
+    "type": "softgel"
+  },
+  {
+    "src": "assets/pills/softgel-10.webp",
+    "width": 392,
+    "height": 232,
+    "type": "softgel"
+  }
+]
