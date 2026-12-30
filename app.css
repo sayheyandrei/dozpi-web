@@ -4,7 +4,7 @@
   --serif:ui-serif,"New York",Charter,"Iowan Old Style",Georgia,serif;
   position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0;transform:scale(var(--scale,1));
   font:500 14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Arial,sans-serif;letter-spacing:0;color:var(--bg);text-align:left;font-synthesis:none}
-.phone-screen{width:375px;height:812px;background:var(--light)}
+.phone-screen{width:375px;height:812px;background:#061a10}
 .phone-screen *,.card-screen *{box-sizing:border-box}
 .phone-screen h3,.phone-screen h4,.phone-screen h5,.phone-screen p,.card-screen p{margin:0}
 .phone-screen b,.card-screen b{font-weight:inherit}
@@ -13,7 +13,8 @@
 .phone-screen small,.card-screen small{font-size:inherit}
 .phone-screen img,.card-screen img{max-width:none}
 .ic{display:block;width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
-.screen{position:absolute;inset:0;background:var(--light);isolation:isolate}
+.screen{position:absolute;inset:0;background:var(--light);isolation:isolate;overflow:hidden}
+.touch{position:absolute;z-index:20;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#96d31655;border:2px solid #fff;box-shadow:0 0 0 1px #0d382340,0 4px 14px #0d382340;pointer-events:none}
 .sep{opacity:.6;padding:0 .42em}
 
 .status{position:absolute;left:0;right:0;top:0;height:59px;z-index:3}

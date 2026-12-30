@@ -55,7 +55,7 @@ assert.equal(await b.eval(`${first}.style.translate`), "", "pill did not return"
 console.log("PASS controls, magnet", far.toFixed(1), "→", near.toFixed(1), "px and return");
 
 // Every demo plays a full cycle, pauses off screen and logs nothing.
-for (const [name, limit] of [["add", 70], ["feature-add", 30], ["reminder", 20], ["timeline", 25], ["recovery", 45]]) {
+for (const [name, limit] of [["add", 110], ["feature-add", 45], ["reminder", 30], ["timeline", 40], ["recovery", 75]]) {
   const demo = `dozpiDemos.get(document.querySelector('[data-demo="${name}"]'))`;
   await b.eval(`document.querySelector('[data-demo="${name}"]').scrollIntoView({block: "center", behavior: "instant"})`);
   const start = Date.now();

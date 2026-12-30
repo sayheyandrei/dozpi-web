@@ -1,9 +1,13 @@
 "use strict";
 // Motion primitives shared by the demos. Springs use the same (duration, bounce) pairs as DozpiMotion.swift.
 // Every delay is itself a Web Animation, so pausing a demo's animations freezes its whole script.
+// The demos play like a presentation film, so every timing from the app is stretched by TEMPO
+// and eased harder at both ends.
 const DZ = (() => {
   const cache = new Map();
+  const TEMPO = 1.35;
   function spring(response, bounce = 0) {
+    response *= TEMPO;
     const key = response + "/" + bounce;
     if (cache.has(key)) return cache.get(key);
     const zeta = 1 - bounce, w = 2 * Math.PI / response;
@@ -22,8 +26,9 @@ const DZ = (() => {
   }
   return {
     spring,
-    out: ms => ({duration: ms, easing: "cubic-bezier(.22,1,.36,1)"}),
-    inOut: ms => ({duration: ms, easing: "cubic-bezier(.4,0,.2,1)"}),
+    out: ms => ({duration: ms * TEMPO, easing: "cubic-bezier(.16,1,.3,1)"}),
+    inOut: ms => ({duration: ms * TEMPO, easing: "cubic-bezier(.72,0,.18,1)"}),
+    cine: ms => ({duration: ms, easing: "cubic-bezier(.66,0,.2,1)"}),
     selection: () => spring(.2, .14),
     layout: () => spring(.26, .08),
     navigation: () => spring(.28, 0),

@@ -61,9 +61,41 @@
   const field = (label, {icon = "ic-plus-20", placeholder = false, cls = ""} = {}) =>
     `<div class="field ${cls}"><span class="value ${placeholder ? "placeholder" : ""}">${label}</span>${icon ? ic(icon) : ""}</div>`;
 
-  // Press feedback of the app's button style: scale .97, opacity .88.
+  /* ───────── Presentation effects ───────── */
+  // A visible fingertip: lands on the control, then leaves a ring behind.
+  function touch(demo, el) {
+    const host = el.closest(".screen, .panel, .card-screen");
+    const box = host.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const k = box.width / host.offsetWidth || 1;
+    const dot = html(`<i class="touch"></i>`);
+    dot.style.left = (r.left + r.width / 2 - box.left) / k + "px";
+    dot.style.top = (r.top + r.height / 2 - box.top) / k + "px";
+    host.append(dot);
+    demo.anim(dot, [{opacity: 0, scale: "1.8"}, {opacity: 1, scale: "1", offset: .3}, {opacity: .8, scale: ".72", offset: .52}, {opacity: 0, scale: "2.1"}], {...DZ.out(620), fill: "both"}).finished.then(() => dot.remove(), () => {});
+  }
+  // Press feedback: the fingertip, a deeper squeeze and a small rebound.
   async function press(demo, el) {
-    await demo.anim(el, [{transform: "scale(1)", opacity: 1}, {transform: "scale(.97)", opacity: .72, offset: .45}, {transform: "scale(1)", opacity: 1}], DZ.out(260)).finished;
+    touch(demo, el);
+    await demo.wait(230);
+    await demo.anim(el, [{scale: "1"}, {scale: ".94", offset: .35}, {scale: "1.02", offset: .72}, {scale: "1"}], DZ.out(330)).finished;
+  }
+  // Elements arrive one after another, rising out of a soft blur.
+  function reveal(demo, els, {step = 70, x = 0, y = 18, ms = 560, delay = 0} = {}) {
+    Array.from(els).forEach((el, i) => demo.anim(el, [{opacity: 0, translate: `${x}px ${y}px`, filter: "blur(7px)", offset: 0}], {...DZ.out(ms), delay: delay + i * step, fill: "backwards"}));
+  }
+  // Camera move inside a screen. Always return to 1 before aiming somewhere else.
+  function camera(demo, el, origin, scale, ms = 1100) {
+    if (scale !== 1) el.style.transformOrigin = origin;
+    return demo.to(el, {scale: String(scale)}, DZ.cine(ms)).finished;
+  }
+  // The screen underneath steps back and softens while something is presented over it.
+  function depth(demo, el, on, ms = 760) {
+    if (on) el.style.transformOrigin = "50% 50%";
+    return demo.to(el, {scale: on ? ".9" : "1", filter: on ? "blur(5px) brightness(.72)" : "blur(0px) brightness(1)", borderRadius: on ? "44px" : "0px"}, DZ.cine(ms)).finished;
+  }
+  // A soft lime halo that calls out what has just changed.
+  function glow(demo, el) {
+    return demo.anim(el, [{boxShadow: "0 0 0 0 rgba(150,211,22,.75)"}, {boxShadow: "0 0 0 14px rgba(150,211,22,0)"}], {...DZ.out(900), iterations: 2}).finished;
   }
 
   // Conversation insertion: the row takes its height while rising 8 pt into place, and the history follows.
@@ -76,7 +108,8 @@
     pane.firstElementChild.append(node);
     const height = node.offsetHeight;
     follow(demo, pane);
-    return demo.anim(node, [{height: "0px", minHeight: "0px", marginBottom: "0px", opacity: 0, transform: "translateY(8px)", overflow: "hidden"}, {height: height + "px", minHeight: "0px", opacity: 1, transform: "none", overflow: "hidden"}], DZ.out(ms)).finished;
+    node.style.transformOrigin = node.classList.contains("reply") ? "100% 50%" : "0 50%";
+    return demo.anim(node, [{height: "0px", minHeight: "0px", marginBottom: "0px", opacity: 0, transform: "translateY(22px) scale(.9)", filter: "blur(6px)", overflow: "hidden"}, {height: height + "px", minHeight: "0px", opacity: 1, transform: "none", filter: "blur(0px)", overflow: "hidden"}], DZ.out(ms + 140)).finished;
   }
   async function collapse(demo, node) {
     const height = node.offsetHeight;
@@ -125,16 +158,19 @@
     const cols = $$(panel, ".wheel-col");
     cols.forEach((c, i) => spinTo(demo, c, columns[i].from));
     demo.to($(screen, ".scrim"), {opacity: "1"}, DZ.out(300));
+    reveal(demo, $$(panel, ".sheet-title, .wheel, .sheet-actions .btn"), {delay: 160, step: 80});
+    camera(demo, $(panel, ".wheel"), "50% 50%", 1.1, 900);
     await demo.anim(panel, [{transform: "translateY(100%)"}, {transform: "translateY(0)"}], DZ.sheetOpen()).finished;
     await demo.wait(420);
     for (let i = 0; i < columns.length; i++) {
       if (columns[i].to === columns[i].from) continue;
-      await spinTo(demo, cols[i], columns[i].to, DZ.out(900));
+      await spinTo(demo, cols[i], columns[i].to, DZ.spring(.85, .16));
       await demo.wait(180);
     }
     await demo.wait(420);
     await press(demo, $(panel, ".apply"));
     demo.to($(screen, ".scrim"), {opacity: "0"}, DZ.out(300));
+    camera(demo, $(panel, ".wheel"), "", 1, 600);
     await demo.to(panel, {transform: "translateY(100%)"}, DZ.sheetClose()).finished;
     panel.remove();
   }
@@ -174,6 +210,7 @@
 
     const flow = html(chat());
     screen.append(flow);
+    depth(demo, homeEl, true);
     const pane = $(flow, ".talk");
     const steps = $$(flow, ".steps i");
     await demo.anim(flow, [{transform: "translateY(100%)"}, {transform: "translateY(0)"}], DZ.spring(.46, 0)).finished;
@@ -204,6 +241,7 @@
     await demo.wait(500);
     const nameField = $(check, ".name"), strengthField = $(check, ".strength");
     nameField.classList.add("focus");
+    camera(demo, pane, "50% 100%", 1.05, 1300);
     showKeyboard(demo, flow, true);
     await demo.wait(80);
     follow(demo, pane);
@@ -219,6 +257,7 @@
     await demo.wait(500);
     blur(strengthField);
     strengthField.classList.remove("focus");
+    camera(demo, pane, "", 1, 800);
     await showKeyboard(demo, flow, false);
     follow(demo, pane);
     await demo.wait(300);
@@ -237,7 +276,9 @@
       <div class="field remind"><span class="value">Remind me to take it</span><span class="switch"></span></div>
       ${field("Remind before 10 minutes", {cls: "before"})}
     </div>`);
-    await insert(demo, pane, schedule, 420);
+    const arriving = insert(demo, pane, schedule, 420);
+    reveal(demo, schedule.children, {delay: 120}); // only once the rows are in the page
+    await arriving;
     await demo.wait(900);
 
     const set = (sel, text) => {
@@ -245,7 +286,8 @@
       const value = $(el, ".value");
       value.textContent = text;
       value.classList.remove("placeholder");
-      demo.anim(value, [{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], DZ.out(160));
+      demo.anim(value, [{opacity: 0, transform: "translateY(14px)", filter: "blur(5px)"}, {opacity: 1, transform: "none", filter: "blur(0px)"}], DZ.out(380));
+      glow(demo, el);
     };
     const save = $(flow, ".save");
     await press(demo, $(schedule, ".f-dose"));
@@ -278,17 +320,23 @@
     homeEl.remove();
     const updated = html(home(after));
     screen.prepend(updated);
-    await demo.to(flow, {transform: "translateY(100%)"}, DZ.spring(.46, 0)).finished;
+    Object.assign(updated.style, {scale: ".9", filter: "blur(5px) brightness(.72)", borderRadius: "44px"});
+    depth(demo, updated, false, 1000);
+    await demo.to(flow, {transform: "translateY(100%)"}, DZ.spring(.5, 0)).finished;
     flow.remove();
-    for (const el of [$(updated, ".count"), $(updated, ".med-row strong"), $(updated, ".day-bar .added")]) {
-      demo.anim(el, [{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], DZ.out(420));
-    }
-    await demo.wait(3600);
+    reveal(demo, [$(updated, ".count"), $(updated, ".med-row strong"), $(updated, ".day-bar .added")], {step: 220, y: 22, ms: 700});
+    await camera(demo, updated, "14% 17%", 1.16, 1200);
+    glow(demo, $(updated, ".day-bar .added"));
+    await demo.wait(1100);
+    await camera(demo, updated, "", 1, 1000);
+    await glow(demo, $(updated, ".med-row"));
+    await demo.wait(900);
 
     // Loop: the next cycle's Home dissolves in over the finished one, so there is never a blank frame.
     const fresh = html(home(before));
     fresh.style.opacity = "0";
     screen.append(fresh);
+    demo.anim(fresh, [{scale: "1.06", filter: "blur(8px)"}, {scale: "1", filter: "blur(0px)"}], DZ.cine(1100));
     await demo.to(fresh, {opacity: "1"}, DZ.inOut(700)).finished;
     updated.remove();
   }
@@ -302,10 +350,13 @@
     const stage = $(demo.node, ".card-screen");
     const pane = $(stage, ".talk");
     const kinds = $(pane, ".choices");
-    await demo.wait(1800);
+    reveal(demo, [$(pane, ".ask"), ...kinds.children], {step: 160});
+    await demo.wait(1600);
+    camera(demo, pane, "30% 46%", 1.08, 1400);
     await press(demo, $(kinds, ".med"));
     await collapse(demo, kinds);
     await answer(demo, pane, "Add medication");
+    camera(demo, pane, "", 1, 1200);
     await ask(demo, pane, "Scan the package or enter medication details manually");
     const method = html(`<div class="choices halves"><span class="btn btn-accent">Scan package</span><span class="btn btn-white manual">Enter manually</span></div>`);
     await insert(demo, pane, method, 280);
@@ -319,7 +370,7 @@
     const old = $(pane, ".talk-inner");
     await demo.anim(old, [{opacity: 1}, {opacity: 0}], {...DZ.out(260), fill: "forwards"}).finished;
     buildChatCard(demo);
-    await demo.anim($(stage, ".talk-inner"), [{opacity: 0, translate: "0 8px"}, {opacity: 1, translate: "0 0"}], DZ.out(360)).finished;
+    await demo.anim($(stage, ".talk-inner"), [{opacity: 0, translate: "0 16px", filter: "blur(8px)"}, {opacity: 1, translate: "0 0", filter: "blur(0px)"}], DZ.out(520)).finished;
   }
 
   /* ───────── Feature: reminder notification ───────── */
@@ -334,18 +385,25 @@
     const stage = $(demo.node, ".card-screen");
     const note = $(stage, ".push"), actions = $(stage, ".push-actions"), date = $(stage, ".lock-date"), time = $(stage, ".lock-time");
     await demo.wait(700);
-    await demo.to(note, {opacity: "1", transform: "translateY(0px) scale(1)"}, DZ.spring(.5, .18)).finished;
-    await demo.wait(1700);
+    reveal(demo, [date, time], {step: 120, y: 24, ms: 700});
+    await demo.wait(300);
+    await demo.to(note, {opacity: "1", transform: "translateY(0px) scale(1)"}, DZ.spring(.56, .3)).finished;
+    demo.anim($(note, "img"), [{rotate: "0deg", scale: "1"}, {rotate: "-14deg", scale: "1.14", offset: .25}, {rotate: "11deg", offset: .5}, {rotate: "-6deg", offset: .72}, {rotate: "0deg", scale: "1"}], DZ.inOut(620));
+    await demo.wait(1500);
+    touch(demo, note);
     // Long press expands the notification: the clock gives way and the app's three actions appear.
     await demo.anim(note, [{scale: 1}, {scale: .96}], {...DZ.inOut(360), fill: "forwards"}).finished;
     demo.to(date, {opacity: "0"}, DZ.out(220));
     demo.to(time, {opacity: "0", transform: "translateY(-12px)"}, DZ.out(220));
     demo.anim(note, [{scale: .96}, {scale: 1}], {...DZ.panel(), fill: "forwards"});
     demo.to(note, {transform: "translateY(-108px) scale(1)"}, DZ.panel());
-    await demo.to(actions, {opacity: "1", transform: "translateY(0px) scale(1)"}, DZ.panel()).finished;
+    reveal(demo, actions.children, {step: 90, y: 14, delay: 80});
+    await demo.to(actions, {opacity: "1", transform: "translateY(0px) scale(1)"}, DZ.spring(.42, .2)).finished;
     await demo.wait(1500);
     const taken = $(actions, ".taken");
-    await demo.anim(taken, [{background: "rgba(13,56,35,0)"}, {background: "rgba(13,56,35,.12)"}, {background: "rgba(13,56,35,0)"}], {duration: 380}).finished;
+    touch(demo, taken);
+    await demo.wait(230);
+    await demo.anim(taken, [{background: "rgba(150,211,22,0)"}, {background: "rgba(150,211,22,.9)", offset: .35}, {background: "rgba(150,211,22,.9)", offset: .75}, {background: "rgba(150,211,22,0)"}], DZ.inOut(620)).finished;
     demo.to(actions, {opacity: "0", transform: "translateY(-10px) scale(.96)"}, DZ.out(240));
     await demo.to(note, {opacity: "0", transform: "translateY(-120px) scale(.96)"}, DZ.out(320)).finished;
     demo.to(date, {opacity: "1"}, DZ.out(400));
@@ -393,12 +451,17 @@
     for (const day of [23, 24, 25, 24]) {
       await demo.wait(2100);
       const rows = $(stage, ".history-rows");
-      demo.anim(rows, [{opacity: 1}, {opacity: 0}], {duration: 100, fill: "forwards"});
+      const side = day > +$(stage, ".day-cell.selected").dataset.day ? 1 : -1;
+      touch(demo, $(stage, `.day-cell[data-day="${day}"]`));
+      await demo.wait(260);
+      demo.anim(rows, [{opacity: 1, translate: "0 0", filter: "blur(0px)"}, {opacity: 0, translate: `${-46 * side}px 0`, filter: "blur(6px)"}], {...DZ.inOut(200), fill: "forwards"});
       const moving = selectDay(demo, day, true);
-      await demo.wait(110);
+      await demo.wait(270);
       rows.innerHTML = historyRows(day);
       for (const a of rows.getAnimations()) a.cancel();
-      demo.anim(rows, [{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], DZ.out(220));
+      reveal(demo, rows.children, {x: 56 * side, y: 0, step: 80});
+      demo.anim($(stage, ".strip-band"), [{scale: "1"}, {scale: "1.16", offset: .4}, {scale: "1"}], DZ.inOut(460));
+      camera(demo, $(stage, ".history"), "50% 62%", 1.04, 900).then(() => camera(demo, $(stage, ".history"), "", 1, 900), () => {});
       await moving;
     }
   }
@@ -473,7 +536,8 @@
       const out = i ? today : treatments, into = i ? treatments : today;
       await demo.to(out, {opacity: "0"}, DZ.out(100)).finished;
       demo.to(into, {opacity: "1"}, DZ.out(220));
-      await demo.anim(into, [{transform: "translateY(8px)"}, {transform: "none"}], DZ.out(220)).finished;
+      reveal(demo, i ? into.querySelectorAll(".filters span, .course") : into.children, {step: i ? 90 : 45});
+      await demo.wait(620);
     };
     await demo.wait(2400);
     await press(demo, tabs[2]);
@@ -483,23 +547,30 @@
 
     const panel = html(detailPanel());
     screen.append(panel);
-    demo.to($(base, ".scrim"), {opacity: "1"}, DZ.out(340));
-    await demo.anim(panel, [{transform: "translateY(-100%)"}, {transform: "translateY(0)"}], DZ.panel()).finished;
-    await demo.wait(2800);
+    depth(demo, base, true);
+    reveal(demo, panel.querySelectorAll(".course-card, .panel-pair .btn, .panel-week .day-cell, .panel-title, .panel-records .record"), {delay: 220, step: 45});
+    await demo.anim(panel, [{transform: "translateY(-100%)"}, {transform: "translateY(0)"}], DZ.spring(.5, .14)).finished;
+    await demo.wait(900);
+    await camera(demo, panel, "50% 17%", 1.08, 1100);
+    await demo.wait(600);
+    await camera(demo, panel, "", 1, 900);
     await press(demo, $(panel, ".more"));
 
     const list = html(measurements());
     screen.append(list);
-    await demo.anim(list, [{transform: "translateX(100%)"}, {transform: "translateX(0)"}], DZ.spring(.42, 0)).finished;
+    demo.to(panel, {translate: "-30% 0", filter: "brightness(.6)"}, DZ.spring(.5, 0));
+    reveal(demo, list.querySelectorAll(".summary, .day-label, .record"), {delay: 160, step: 50});
+    await demo.anim(list, [{transform: "translateX(100%)"}, {transform: "translateX(0)"}], DZ.spring(.5, 0)).finished;
     await demo.wait(1200);
     await demo.to($(list, ".records-track"), {transform: "translateY(-248px)"}, DZ.inOut(2600)).finished;
     await demo.wait(1400);
     await press(demo, $(list, ".nav-back"));
-    await demo.to(list, {transform: "translateX(100%)"}, DZ.spring(.42, 0)).finished;
+    demo.to(panel, {translate: "0% 0", filter: "brightness(1)"}, DZ.spring(.5, 0));
+    await demo.to(list, {transform: "translateX(100%)"}, DZ.spring(.5, 0)).finished;
     list.remove();
     await demo.wait(700);
     await press(demo, $(panel, ".close"));
-    demo.to($(base, ".scrim"), {opacity: "0"}, DZ.out(340));
+    depth(demo, base, false);
     await demo.to(panel, {transform: "translateY(-100%)"}, DZ.panel()).finished;
     panel.remove();
     await demo.wait(600);
