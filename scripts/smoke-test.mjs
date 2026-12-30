@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {launch} from "./cdp.mjs";
 const url = process.env.DOZPI_TEST_URL || "http://127.0.0.1:8753/";
-const sizes = [[1920,1080],[1440,900],[1280,800],[1024,768],[768,1024],[430,932],[390,844],[375,812],[320,640]];
+const sizes = [[2560,1300],[1920,1080],[1440,900],[1280,800],[1024,768],[768,1024],[430,932],[390,844],[375,812],[320,640]];
 
 for (const [w, h] of sizes) {
   const b = await launch({width: w, height: h});
@@ -16,6 +16,12 @@ for (const [w, h] of sizes) {
   assert.equal(await b.eval(`document.querySelectorAll(".pill").length`), 73);
   assert.equal(await b.eval(`[...document.querySelectorAll('.pill:not([data-depth="near"]) img')].every(i => getComputedStyle(i).filter === "none")`), true, "only the foreground may be blurred");
   assert.equal(await b.eval(`[...document.querySelectorAll("[data-demo] .scaled, [data-demo].scaled, .phone-screen, .card-screen")].every(e => e.childElementCount > 0)`), true, "empty demo");
+  const overlap = await b.eval(`Math.max(0, ...[...document.querySelectorAll("[data-pills]")].flatMap(s => {
+    const l = [...s.querySelectorAll(".pill:not([hidden])")].map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, Math.max(r.width, r.height) * .45]; });
+    return l.flatMap((a, i) => l.slice(i + 1).map(c => a[2] + c[2] - Math.hypot(a[0] - c[0], a[1] - c[1])));
+  }))`);
+  assert.equal(overlap, 0, "pills overlap at " + w);
+  assert.equal(await b.eval(`document.querySelector(".footer").offsetWidth`), w, "footer is not full width");
   assert.deepEqual(b.errors, [], "console errors at " + w);
   console.log("PASS layout", w);
   b.close();
@@ -34,17 +40,17 @@ await b.eval(`document.querySelector(".faq summary").click()`);
 await b.sleep(500);
 assert.equal(await b.eval(`document.querySelector(".faq details").open`), false);
 // Magnet: a pill moves towards a nearby cursor, more when it is closer, and returns home.
-const first = `document.querySelector(".hero .pills-back .pill")`;
+const first = `document.querySelector(".hero .pills-back .pill:not([hidden])")`;
 const centre = await b.eval(`(() => { const r = ${first}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
 const shift = async distance => {
   await b.mouse("mouseMoved", centre[0] + distance, centre[1]);
-  await b.sleep(1100);
+  await b.sleep(2600);
   return b.eval(`parseFloat(${first}.style.translate) || 0`);
 };
-const far = await shift(300), near = await shift(90);
+const far = await shift(560), near = await shift(330);
 assert.ok(far > 0 && near > far, `magnet ${far} → ${near}`);
-await b.eval(`document.dispatchEvent(new PointerEvent("pointerleave"))`);
-await b.sleep(2000);
+await b.eval(`document.documentElement.dispatchEvent(new PointerEvent("pointerleave"))`);
+await b.sleep(6000);
 assert.equal(await b.eval(`${first}.style.translate`), "", "pill did not return");
 console.log("PASS controls, magnet", far.toFixed(1), "→", near.toFixed(1), "px and return");
 

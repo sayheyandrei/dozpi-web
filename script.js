@@ -71,22 +71,25 @@ const extraLayouts = {
 };
 for (const key of Object.keys(extraLayouts)) layouts[key].push(...extraLayouts[key]);
 // Three planes: small and sharp behind the content, the sharp main layer, and a soft foreground.
+// travel: how far a pill may fly towards the cursor; radius: how far away it notices the cursor.
 const depths = {
-  far:{blur:0,opacity:.8,pull:48,radius:420},
-  mid:{blur:0,opacity:1,pull:78,radius:500},
-  near:{blur:2.5,opacity:.96,pull:118,radius:580}
+  far:{blur:0,opacity:.8,travel:130,radius:620},
+  mid:{blur:0,opacity:1,travel:200,radius:700},
+  near:{blur:2.5,opacity:.96,travel:260,radius:780}
 };
 const pills = [];
+const groups = [];
 const sections = new Set();
 for (const section of document.querySelectorAll("[data-pills]")) {
+  const group = {section, pills: [], walls: []};
+  groups.push(group);
   for (const [asset,x,y,width,angle,depth] of layouts[section.dataset.pills] || []) {
     const layer = section.querySelector(depth === "near" ? ".pills-front" : ".pills-back");
     const el = document.createElement("span");
     el.className = "pill";
     el.dataset.depth = depth;
     const d = depths[depth], w = Math.round(width*1.48);
-    const mobileX = x < 50 ? Math.min(12,x) : Math.max(88,x);
-    Object.entries({"--x":x+"%","--mobile-x":mobileX+"%","--y":y+"%","--w":"clamp("+Math.round(w*.32)+"px,"+(w/19.2)+"vw,"+w+"px)","--angle":angle+"deg","--blur":d.blur+"px","--opacity":d.opacity}).forEach(([k,v])=>el.style.setProperty(k,v));
+    Object.entries({"--w":"clamp("+Math.round(w*.32)+"px,"+(w/19.2)+"vw,"+w+"px)","--angle":angle+"deg","--blur":d.blur+"px","--opacity":d.opacity}).forEach(([k,v])=>el.style.setProperty(k,v));
     const img = document.createElement("img");
     img.src = "assets/pills/"+asset+".webp";
     img.alt = "";
@@ -95,9 +98,71 @@ for (const section of document.querySelectorAll("[data-pills]")) {
     img.draggable = false;
     el.append(img);
     layer.append(el);
-    pills.push({el, section, depth:d, x:0,y:0,vx:0,vy:0, applied:""});
+    const pill = {el, asset, atX:x/100, atY:y/100, depth:d, front:depth === "near", r:0, hx:0, hy:0, x:0, y:0, px:0, py:0, vx:0, vy:0, applied:""};
+    group.pills.push(pill);
+    pills.push(pill);
   }
 }
+
+// Sprite proportions (assets/pills/manifest.json), needed before the lazy images load.
+const ratios = {"capsule-01":1.395,"capsule-02":0.992,"capsule-03":0.445,"capsule-04":2.401,"capsule-05":0.911,"capsule-06":0.702,"capsule-07":0.794,"capsule-08":0.786,"capsule-09":0.794,"capsule-10":0.477,"tablet-01":0.865,"tablet-02":0.965,"tablet-03":1.035,"tablet-04":1.551,"tablet-05":0.961,"tablet-06":0.845,"tablet-07":0.680,"tablet-08":0.960,"tablet-09":0.893,"tablet-10":0.709,"softgel-01":0.986,"softgel-02":1.059,"softgel-03":0.748,"softgel-04":1.615,"softgel-05":0.814,"softgel-06":0.701,"softgel-07":0.736,"softgel-08":0.871,"softgel-09":0.853,"softgel-10":0.592};
+const GAP = 14;
+
+// Text, buttons, phones and cards, in section coordinates.
+function contentBoxes(section) {
+  const base = section.getBoundingClientRect(), boxes = [];
+  const add = r => { if (r.width && r.height) boxes.push({l:r.left-base.left,t:r.top-base.top,r:r.right-base.left,b:r.bottom-base.top}); };
+  section.querySelectorAll(".wordmark,.title img,.download,.phone,.card,.blister-box,.faq-list").forEach(el => add(el.getBoundingClientRect()));
+  section.querySelectorAll(".content p").forEach(el => {
+    if (el.closest("details")) return;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    add(range.getBoundingClientRect());
+  });
+  return boxes;
+}
+const hitsBox = (x, y, r, box) => Math.hypot(x - Math.max(box.l, Math.min(box.r, x)), y - Math.max(box.t, Math.min(box.b, y))) < r;
+
+// Deterministic resting places: each pill takes its designed spot or the nearest free one,
+// so no two ever overlap. A pill with no room left on a small screen is left out.
+function placePills() {
+  resetPills();
+  const wide = innerWidth > 900, narrow = innerWidth <= 640;
+  for (const group of groups) {
+    const W = group.section.clientWidth, H = group.section.clientHeight;
+    const boxes = contentBoxes(group.section);
+    group.walls = boxes;
+    const placed = [];
+    for (const p of group.pills) {
+      p.el.hidden = false;
+      const w = p.el.offsetWidth, h = w * ratios[p.asset];
+      p.r = Math.max(w, h) * (p.asset.startsWith("capsule") ? .52 : .48);
+      // On wide screens every pill is shown whole; phones let them run off the edge.
+      const minX = wide ? w / 2 + 8 : 0, maxX = W - minX;
+      const atX = narrow ? (p.atX < .5 ? Math.min(.1, p.atX) : Math.max(.9, p.atX)) : p.atX;
+      const wantX = Math.max(minX, Math.min(maxX, atX * W));
+      const wantY = Math.max(h / 2, Math.min(H - h / 2, p.atY * H));
+      const free = (x, y) => x >= minX && x <= maxX && y >= h / 2 && y <= H - h / 2 &&
+        placed.every(o => Math.hypot(x - o.hx, y - o.hy) >= p.r + o.r + GAP) &&
+        (!wide || !boxes.some(box => hitsBox(x, y, p.r, box)));
+      let spot = free(wantX, wantY) ? [wantX, wantY] : null;
+      for (let ring = 1; !spot && ring <= (wide ? 28 : 8); ring++) {
+        for (let k = 0; !spot && k < ring * 8; k++) {
+          const a = k / (ring * 8) * Math.PI * 2, x = wantX + Math.cos(a) * ring * 18, y = wantY + Math.sin(a) * ring * 18;
+          if (free(x, y)) spot = [x, y];
+        }
+      }
+      p.el.hidden = !spot;
+      if (!spot) continue;
+      [p.hx, p.hy] = spot;
+      p.el.style.left = p.hx.toFixed(1) + "px";
+      p.el.style.top = p.hy.toFixed(1) + "px";
+      placed.push(p);
+    }
+  }
+  wake();
+}
+
 const visibleSections = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (entry.isIntersecting) sections.add(entry.target);
@@ -109,11 +174,10 @@ document.querySelectorAll("[data-pills]").forEach(el => visibleSections.observe(
 
 let pointer = null, frame = 0, lastTime = 0;
 function resetPills() {
-  pointer = null;
   if (frame) cancelAnimationFrame(frame);
   frame = 0; lastTime = 0;
   for (const p of pills) {
-    p.x=p.y=p.vx=p.vy=0;
+    p.x=p.y=p.px=p.py=p.vx=p.vy=0;
     p.el.style.translate = p.applied = "";
   }
 }
@@ -124,20 +188,49 @@ function wake() {
   }
 }
 // Analytic critically damped spring, independent of display refresh rate.
-// A bounded continuous vector field avoids direction jumps at the sprite center.
+// A low frequency makes the pills drift towards the cursor rather than snap to it.
 function spring(value, velocity, target, dt) {
-  const omega = 7.6, e = value-target, v = velocity+omega*e;
+  const omega = 2.4, e = value-target, v = velocity+omega*e;
   const decay = Math.exp(-omega*dt);
   return [target+(e+v*dt)*decay,(velocity-omega*v*dt)*decay];
 }
-// Magnet strength grows the whole way as the cursor approaches. It only eases off within the last
-// CORE pixels, so a cursor resting on a pill never makes the direction flip.
-const CORE = 100;
-function attraction(dx, dy, pull, radius) {
+// Where a pill wants to be, relative to home: most of the way to the cursor, up to its travel,
+// fading in smoothly from the edge of the zone. It never passes the cursor, so it cannot flip.
+function attraction(dx, dy, travel, radius) {
   const distance = Math.hypot(dx, dy);
   if (distance >= radius || distance === 0) return [0, 0];
-  const strength = Math.min(distance, pull * (1 - distance / radius) ** 2 * Math.min(1, distance / CORE));
+  const t = Math.min(1, (radius - distance) / (radius * .55));
+  const strength = Math.min(distance * .85, travel) * t * t * (3 - 2 * t);
   return [dx / distance * strength, dy / distance * strength];
+}
+// Push apart any pills that meet on the way, and keep the soft foreground off the copy.
+function separate(group) {
+  const list = group.pills.filter(p => !p.el.hidden);
+  const stop = (p, nx, ny, depth) => {
+    p.x += nx * depth; p.y += ny * depth;
+    const into = p.vx * nx + p.vy * ny;
+    if (into < 0) { p.vx -= into * nx; p.vy -= into * ny; }
+  };
+  for (let pass = 0; pass < 6; pass++) {
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j];
+        const dx = a.hx + a.x - b.hx - b.x, dy = a.hy + a.y - b.hy - b.y;
+        const distance = Math.hypot(dx, dy) || 1, overlap = a.r + b.r + GAP * .5 - distance;
+        if (overlap <= 0) continue;
+        stop(a, dx / distance, dy / distance, overlap / 2);
+        stop(b, -dx / distance, -dy / distance, overlap / 2);
+      }
+      if (!a.front || innerWidth <= 900) continue;
+      for (const box of group.walls) {
+        const x = a.hx + a.x, y = a.hy + a.y;
+        const dx = x - Math.max(box.l, Math.min(box.r, x)), dy = y - Math.max(box.t, Math.min(box.b, y));
+        const distance = Math.hypot(dx, dy);
+        if (distance > 0 && distance < a.r) stop(a, dx / distance, dy / distance, a.r - distance);
+      }
+    }
+  }
 }
 function movePills(time) {
   frame = 0;
@@ -145,42 +238,48 @@ function movePills(time) {
   const dt = lastTime ? Math.min(.05,(time-lastTime)/1000) : 1/60;
   lastTime = time;
   let moving = false;
-  // All geometry reads precede writes; only sections near the viewport are measured.
-  const measurements = pills.map(p => {
-    if (!sections.has(p.section) || !p.el.offsetWidth) return null;
-    const r = p.el.getBoundingClientRect();
-    return {cx:r.left+r.width/2-p.x,cy:r.top+r.height/2-p.y};
-  });
-  const scale = Math.min(1,Math.max(.65,innerWidth/1440));
-  pills.forEach((p,i) => {
-    const m = measurements[i];
-    let tx=0,ty=0;
-    if (pointer && m) {
-      [tx,ty]=attraction(pointer.x-m.cx,pointer.y-m.cy,p.depth.pull*scale,p.depth.radius*scale);
+  // All geometry reads precede writes; only sections near the viewport move.
+  const active = groups.filter(g => sections.has(g.section)).map(g => [g, g.section.getBoundingClientRect()]);
+  const scale = Math.min(1.2,Math.max(.65,innerWidth/1440));
+  for (const [group, rect] of active) {
+    for (const p of group.pills) {
+      if (p.el.hidden) continue;
+      let tx=0,ty=0;
+      if (pointer) [tx,ty]=attraction(pointer.x-rect.left-p.hx,pointer.y-rect.top-p.hy,p.depth.travel*scale,p.depth.radius*scale);
+      [p.x,p.vx]=spring(p.x,p.vx,tx,dt);
+      [p.y,p.vy]=spring(p.y,p.vy,ty,dt);
+      if (!pointer && Math.abs(p.x)+Math.abs(p.y)+Math.abs(p.vx)+Math.abs(p.vy)<.2) p.x=p.y=p.vx=p.vy=0;
     }
-    [p.x,p.vx]=spring(p.x,p.vx,tx,dt);
-    [p.y,p.vy]=spring(p.y,p.vy,ty,dt);
-    if (Math.abs(tx-p.x)+Math.abs(ty-p.y)+Math.abs(p.vx)+Math.abs(p.vy)>.045) moving=true;
-    else {p.x=tx;p.y=ty;p.vx=p.vy=0;}
-    const next=Math.abs(p.x)+Math.abs(p.y)>.03 ? p.x.toFixed(2)+"px "+p.y.toFixed(2)+"px" : "";
-    if(next!==p.applied) {p.el.style.translate=next;p.applied=next;}
-  });
+    separate(group);
+    for (const p of group.pills) {
+      const next=Math.abs(p.x)+Math.abs(p.y)>.05 ? p.x.toFixed(1)+"px "+p.y.toFixed(1)+"px" : "";
+      if(next!==p.applied) {p.el.style.translate=next;p.applied=next;}
+      // Run until the drift has really ended: its last pixels are slower than one step per frame.
+      if(Math.abs(p.x-p.px)+Math.abs(p.y-p.py)>.01 || (!pointer && (p.x||p.y))) moving=true;
+      p.px=p.x; p.py=p.y;
+    }
+  }
   if (moving) frame=requestAnimationFrame(movePills);
 }
 window.addEventListener("pointermove",e => {
   if (e.pointerType === "touch" || reducedMotion.matches || !finePointer.matches) return;
   pointer={x:e.clientX,y:e.clientY};wake();
 },{passive:true});
-document.addEventListener("pointerleave",()=>{pointer=null;wake();});
+document.documentElement.addEventListener("pointerleave",()=>{pointer=null;wake();});
 window.addEventListener("blur",()=>{pointer=null;wake();});
 window.addEventListener("scroll",wake,{passive:true});
-window.addEventListener("resize",wake,{passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)resetPills();});
 reducedMotion.addEventListener("change",resetPills);
 finePointer.addEventListener("change",resetPills);
+// Lay out once fonts and images have given the sections their size, then on width changes.
+let placedWidth = 0;
+const replace = () => { placedWidth = innerWidth; placePills(); };
+replace();
+window.addEventListener("load", replace);
+window.addEventListener("resize", () => { if (innerWidth !== placedWidth) requestAnimationFrame(replace); }, {passive:true});
 
-// Smooth discrete wheel steps. Touch scrolling and native trackpad gestures keep
-// their OS momentum; keys, scrollbar drag, zoom and nested scroll areas stay native.
+// Inertial page scrolling for mouse wheels and trackpads alike. Touch scrolling,
+// keys, zoom and nested scroll areas stay native.
 let wheelFrame=0, wheelTarget=0, wheelCurrent=0, wheelTime=0;
 function stopWheel() {
   if(wheelFrame) cancelAnimationFrame(wheelFrame);
@@ -191,7 +290,7 @@ function scrollWheel(t) {
   const dt=wheelTime ? Math.min(.05,(t-wheelTime)/1000) : 1/60;
   wheelTime=t;
   wheelTarget=Math.max(0,Math.min(wheelTarget,document.documentElement.scrollHeight-innerHeight));
-  wheelCurrent+=(wheelTarget-wheelCurrent)*(1-Math.exp(-dt*12));
+  wheelCurrent+=(wheelTarget-wheelCurrent)*(1-Math.exp(-dt*7.5));
   if(Math.abs(wheelTarget-wheelCurrent)<.45) {
     window.scrollTo({top:wheelTarget,behavior:"instant"});
     stopWheel();return;
@@ -202,8 +301,6 @@ function scrollWheel(t) {
 window.addEventListener("wheel",e=>{
   if(reducedMotion.matches||!finePointer.matches||e.ctrlKey||e.shiftKey||!e.cancelable||
      Math.abs(e.deltaX)>Math.abs(e.deltaY)||dialog.open) {stopWheel();return;}
-  // Small fractional pixel deltas come from a touchpad, whose momentum is already smooth.
-  if(e.deltaMode===0 && (Math.abs(e.deltaY)<45 || !Number.isInteger(e.deltaY))) {stopWheel();return;}
   for(let n=e.target;n&&n!==document.body;n=n.parentElement) {
     if(n instanceof HTMLElement && n.scrollHeight>n.clientHeight+1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) {stopWheel();return;}
   }

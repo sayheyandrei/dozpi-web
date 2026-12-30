@@ -17,7 +17,7 @@ Vercel is connected to this repository. `main` is production (https://dozpi-web.
 | File | Contents |
 | --- | --- |
 | `index.html`, `styles.css` | Page. `--u` is one Figma pixel of the 1920 px frame; tablet and phone layouts are adaptations of it. |
-| `script.js` | Info dialog, floating pills, magnet, wheel smoothing, FAQ. |
+| `script.js` | Info dialog, floating pills (non-overlapping placement and magnet), inertial wheel and trackpad scrolling, FAQ. |
 | `motion.js` | Springs with the `(duration, bounce)` pairs of `DozpiMotion.swift` and the pausable demo runner. |
 | `app.js`, `app.css` | Dozpi screens in the app's 375 × 812 pt coordinate system and the five looping scenarios. |
 | `assets/type` | Headings and price as Figma outlines (the display optical size of Fraunces). Change the text there, and the hidden text in `index.html`, together. |
@@ -48,7 +48,7 @@ node scripts/motion-test.cjs
 node scripts/smoke-test.mjs
 ```
 
-The browser test covers nine widths from 1920 to 320 px (overflow, clipped headings, console errors), dialog and FAQ, magnet attraction and return, a full cycle of every demo and pausing off screen.
+The browser test covers ten widths from 2560 to 320 px (overflow, clipped headings, console errors), dialog and FAQ, pill overlap, full-width footer, magnet attraction and return, a full cycle of every demo and pausing off screen.
 
 Not yet checked: Safari, physical iPhones and iPads.
 

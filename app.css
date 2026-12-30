@@ -155,29 +155,25 @@
 .card-talk .stack .field{width:100%}
 
 /* Lock-screen reminder with the app's real actions (Notifier.swift) */
-.lock-date{position:absolute;left:0;right:0;top:34px;text-align:center;font-size:15px;font-weight:600;opacity:.75}
-.lock-time{position:absolute;left:0;right:0;top:54px;text-align:center;font-size:76px;line-height:1.05;font-weight:600;letter-spacing:-1px}
-.push{position:absolute;left:42px;right:42px;top:164px;height:72px;border-radius:24px;background:#fff;box-shadow:0 10px 30px #0d38231f;display:flex;align-items:center;gap:12px;padding:0 16px;z-index:2;opacity:0;transform:translateY(-40px) scale(.96)}
-.push img{border-radius:9px}
+.lock-date{position:absolute;left:0;right:0;top:22px;text-align:center;font-size:15px;font-weight:600;color:var(--muted)}
+.lock-time{position:absolute;left:0;right:0;top:40px;text-align:center;font-size:64px;line-height:1.05;font-weight:700;letter-spacing:-1px}
+.push{position:absolute;left:24px;right:24px;top:126px;height:70px;border-radius:22px;background:#fff;box-shadow:0 6px 18px #0d382324;display:flex;align-items:center;gap:12px;padding:0 16px;z-index:2;opacity:0;transform:translateY(-40px) scale(.96)}
+.push img{border-radius:10px}
 .push>div{flex:1;min-width:0}
 .push-top{display:flex;justify-content:space-between;align-items:baseline}
-.push-top strong{font-size:15px}
+.push-top strong{font-size:17px}
 .push-top small{font-size:13px;color:var(--muted)}
-.push-body{font-size:15px;font-weight:400}
+.push-body{font-size:15px;font-weight:500}
 .push.static{opacity:1;transform:none}
-.push-actions{position:absolute;left:42px;right:42px;top:126px;border-radius:24px;background:#fff;box-shadow:0 10px 30px #0d38231f;overflow:hidden;opacity:0;transform:translateY(-14px) scale(.96)}
-.push-actions div{height:40px;display:flex;align-items:center;padding:0 20px;font-size:16px;font-weight:400;border-top:1px solid #0d38231a}
+.push-actions{position:absolute;left:24px;right:24px;top:96px;border-radius:22px;background:#fff;box-shadow:0 6px 18px #0d382324;overflow:hidden;opacity:0;transform:translateY(-14px) scale(.96)}
+.push-actions div{height:39px;display:flex;align-items:center;padding:0 18px;font-size:16px;font-weight:600;border-top:1px solid #0d38231f}
 .push-actions div:first-child{border-top:0}
 
-/* Medication Details → Dose history */
-.history{position:absolute;inset:0;background:var(--bg);color:var(--light)}
-.history-head{position:absolute;left:28px;right:28px;top:26px;display:flex;justify-content:space-between;align-items:center;font-size:16px}
-.month{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--accent)}
-.month .ic{width:16px;height:16px}
-.strip{position:absolute;left:0;right:0;top:60px;height:62px;overflow:hidden}
-.strip-band,.day-cell.selected.band{background:var(--contrast)}
-.strip-band{position:absolute;left:186px;top:0;width:48px;height:62px;border-radius:8px}
-.strip-track{position:absolute;top:0;left:0;display:flex;gap:16px}
+/* Medication Details → Dose history, simplified on the card's light surface */
+.history{position:absolute;inset:0}
+.strip{position:absolute;left:0;right:0;top:14px;height:58px;overflow:hidden}
+.strip-band{position:absolute;left:146px;top:0;width:48px;height:58px;border-radius:14px;background:var(--bg)}
+.strip-track{position:absolute;top:0;left:0;display:flex;gap:8px}
 .day-cell{width:48px;height:62px;flex:none;text-align:center;display:flex;flex-direction:column;align-items:center}
 .day-cell small{font-size:10px;line-height:12px;margin-top:7px;opacity:.6}
 .day-cell b{font:400 20px/24px var(--serif);opacity:.6;margin-top:2px}
@@ -187,28 +183,36 @@
 .day-cell i.y{background:#ffb000}
 .day-cell i.r{background:var(--error)}
 .day-cell i.n{background:#ecf2e833}
-.history-rows{position:absolute;left:28px;right:28px;top:130px}
-.dose{height:44px;display:flex;align-items:center;border-top:2px dotted #2c573d}
-.dose:first-child{border-top:0}
-.dose-time{width:80px;font-size:14px}
-.dose.upcoming .dose-time{opacity:.6}
+.history .day-cell{height:58px}
+.history .day-cell small{margin-top:6px;font-weight:700}
+.history .day-cell b{font-weight:500;margin-top:0}
+.history .day-cell small,.history .day-cell b{opacity:1;transition:color .25s}
+.history .day-cell.selected{color:#fff}
+.history .day-cell i.n{background:#0d38232e}
+.history-rows{position:absolute;left:16px;right:16px;top:82px}
+.dose{height:40px;display:flex;align-items:center;padding:0 10px 0 16px;margin-bottom:5px;border-radius:13px;background:#fff}
+.dose-time{width:70px;font-size:18px;font-weight:700}
+.dose.upcoming .dose-time{color:var(--muted)}
 .dose .check{margin-left:auto}
 
 .tag{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:4px;font-size:11px;font-weight:600;line-height:19px;text-transform:uppercase;font-stretch:condensed;font-family:-apple-system,"SF Pro",system-ui,sans-serif;font-variation-settings:"wdth" 70;white-space:nowrap;background:#2c573d1a;color:var(--bg)}
 .tag.taken{background:#d9e9d0;color:#33a200}
 .tag.skipped{background:#eeddd2;color:var(--error)}
-.history .tag,.panel .tag{background:var(--contrast);color:#ecf2e899}
-.history .tag.taken,.panel .tag.taken{background:#96d31633;color:var(--accent)}
-.history .tag.skipped{background:#ff25114d;color:var(--error)}
-.history .tag.active{background:var(--contrast);color:var(--light)}
+.panel .tag{background:var(--contrast);color:#ecf2e899}
+.panel .tag.taken{background:#96d31633;color:var(--accent)}
+.history .tag{height:22px;line-height:22px;padding:0 9px;border-radius:6px;font-size:12px}
+.history .tag.taken{background:var(--accent);color:var(--bg)}
+.history .tag.skipped,.history .tag.missed{background:var(--error);color:#fff}
+.history .tag.active{background:var(--bg);color:#fff}
 .check{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none}
 .check .ic{width:20px;height:20px}
 .check.taken{background:var(--accent);color:var(--bg)}
 .check.skipped{background:#ff251126;color:var(--error)}
 .check.disabled{background:#0d382333}
 .check.open{border:1.5px solid var(--muted)}
-.history .check.disabled{background:#ecf2e833;width:20px;height:20px;border-radius:7px;margin-right:2px}
-.history .check.open{border-color:var(--light)}
+.history .check.disabled{background:#0d38231f}
+.history .check.open{border:2px solid var(--bg)}
+.history .check.skipped{background:#ff25111f}
 
 /* Timeline screens */
 .nav{position:absolute;left:0;right:0;top:59px;height:56px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}

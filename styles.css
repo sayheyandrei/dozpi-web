@@ -6,7 +6,8 @@
   --u:clamp(.5px,.0520833vw,1px);--gutter:calc(120 * var(--u));--space:calc(240 * var(--u));
   --body:calc(32 * var(--u));--small:max(15px,calc(24 * var(--u)))}
 *,*::before,*::after{box-sizing:border-box}
-html{overflow-x:clip}
+html{overflow-x:clip;scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
 body{margin:0;background:var(--green);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
 a,button{-webkit-tap-highlight-color:transparent}
 button{font:inherit;cursor:pointer}
@@ -61,12 +62,12 @@ main{position:relative;overflow:clip}
 .phone-viewport{position:absolute;left:5.147%;top:1.815%;width:89.614%;height:95.789%;border-radius:13.13% / 6.06%;overflow:hidden;background:var(--cream);isolation:isolate}
 .phone-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .phone-side{position:absolute;width:1.103%;height:auto}
-.phone-side.left{left:0}
+.phone-side.left{left:0;transform:scaleX(-1)}
 .phone-side.a{top:13.93%}
 .phone-side.b{top:21.91%}
 .phone-side.right{right:0;top:13.88%}
 
-.feature{display:grid;grid-template-columns:minmax(0,740fr) minmax(0,700fr);column-gap:var(--space);align-items:center;padding:var(--space) var(--gutter);min-height:calc(940 * var(--u))}
+.feature{display:grid;grid-template-columns:minmax(0,740fr) minmax(0,700fr);column-gap:var(--space);align-items:center;padding:var(--space) max(var(--gutter),(100% - 1680px) / 2);min-height:calc(940 * var(--u))}
 .feature-reverse{grid-template-columns:minmax(0,700fr) minmax(0,740fr)}
 .feature-copy{display:flex;flex-direction:column;gap:calc(40 * var(--u));min-width:0}
 .feature-copy p{font-size:var(--small)}
@@ -89,8 +90,11 @@ main{position:relative;overflow:clip}
 .faq details:last-child{border-bottom:0}
 summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;cursor:pointer;min-height:max(64px,calc(128 * var(--u)));font-size:max(17px,calc(32 * var(--u)));letter-spacing:calc(1 * var(--u));line-height:1.4;padding:10px 0}
 summary::-webkit-details-marker{display:none}
-summary img{width:max(28px,calc(48 * var(--u)));height:auto;flex:none;transition:transform .32s cubic-bezier(.22,1,.36,1)}
-details[open]:not(.closing-answer) summary img{transform:rotate(180deg)}
+.chevron{display:grid;flex:none;width:max(28px,calc(48 * var(--u)))}
+.chevron img{grid-area:1/1;width:100%;height:auto;transition:opacity .32s ease,translate .32s cubic-bezier(.22,1,.36,1)}
+.chevron img+img{scale:1 -1;opacity:0;translate:0 4px}
+details[open]:not(.closing-answer) .chevron img{opacity:0;translate:0 -4px}
+details[open]:not(.closing-answer) .chevron img+img{opacity:1;translate:0 0}
 details p{font-size:var(--small);color:#ecf2e8c9;max-width:65ch;padding:0 48px max(20px,calc(40 * var(--u))) 0}
 
 .closing{display:flex;flex-direction:column;align-items:center;gap:calc(64 * var(--u));padding:calc(64 * var(--u)) var(--gutter) var(--space)}
@@ -116,7 +120,6 @@ details p{font-size:var(--small);color:#ecf2e8c9;max-width:65ch;padding:0 48px m
 .info-dialog[open]{animation:dialog-in .3s cubic-bezier(.22,1,.36,1)}
 @keyframes dialog-in{from{opacity:0;transform:translateY(8px)}}
 
-@media(min-width:1921px){main,.footer{max-width:1920px;margin-inline:auto}}
 
 @media(max-width:1199px){
   :root{--body:clamp(17px,2.2vw,22px)}
@@ -161,7 +164,7 @@ details p{font-size:var(--small);color:#ecf2e8c9;max-width:65ch;padding:0 48px m
   .title-hero img{width:calc(510 * var(--th))}
   .title-recovery img{width:calc(505 * var(--th) * .85)}
   .title-closing img{width:calc(597 * var(--th) * .85)}
-  .pill{left:var(--mobile-x);width:calc(var(--w) * .8);opacity:calc(var(--opacity) * .7)}
+  .pill{width:calc(var(--w) * .8);opacity:calc(var(--opacity) * .7)}
   .pill[data-depth="near"] img{filter:blur(2px)}
   .feature .pills-back .pill,.faq .pills-back .pill{opacity:.35}
   .pills-front{z-index:1}
@@ -170,3 +173,4 @@ details p{font-size:var(--small);color:#ecf2e8c9;max-width:65ch;padding:0 48px m
   *,*::before,*::after{animation:none!important;transition:none!important}
   .pill{translate:none!important}
 }
+.pill[hidden]{display:none}

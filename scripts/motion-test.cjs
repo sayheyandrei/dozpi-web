@@ -4,8 +4,8 @@ const vm = require("node:vm");
 const path = require("node:path");
 const js = fs.readFileSync(path.join(__dirname, "../script.js"), "utf8");
 const cut = (from, to) => js.slice(js.indexOf(from), js.indexOf(to));
-const spring = vm.runInNewContext(cut("function spring(", "// Magnet strength") + "\nspring");
-const attraction = vm.runInNewContext(cut("const CORE", "function movePills(") + "\nattraction");
+const spring = vm.runInNewContext(cut("function spring(", "// Where a pill wants") + "\nspring");
+const attraction = vm.runInNewContext(cut("function attraction(", "// Push apart") + "\nattraction");
 function simulate(fps, seconds, target, value = 0, velocity = 0) {
   let previous = value;
   for (let i = 0; i < Math.round(fps * seconds); i++) {
@@ -18,15 +18,16 @@ function simulate(fps, seconds, target, value = 0, velocity = 0) {
 }
 const a = simulate(60, 1, 55), b = simulate(120, 1, 55), c = simulate(30, 1, 55);
 assert.ok(Math.abs(a[0] - b[0]) < 1e-8 && Math.abs(a[0] - c[0]) < 1e-8);
-const returned = simulate(60, 2, 0, ...a);
+const returned = simulate(60, 7, 0, ...a);
 assert.ok(Math.abs(returned[0]) < .001 && Math.abs(returned[1]) < .002);
 let last = 0;
-for (let d = 500; d >= 100; d -= 10) {
-  const [x, y] = attraction(d, 0, 96, 580);
-  assert.ok(x >= last && x <= d && y === 0, "pull must grow as the cursor approaches");
+for (let d = 700; d >= 240; d -= 10) {
+  const [x, y] = attraction(d, 0, 200, 700);
+  assert.ok(x >= last && x < d && y === 0, "pull must grow as the cursor approaches");
   last = x;
 }
-assert.equal(attraction(0, 0, 96, 580).join(), "0,0");
-assert.equal(attraction(600, 0, 96, 580).join(), "0,0");
+assert.ok(attraction(40, 0, 200, 700)[0] < 40, "a pill never passes the cursor");
+assert.equal(attraction(0, 0, 200, 700).join(), "0,0");
+assert.equal(attraction(720, 0, 200, 700).join(), "0,0");
 assert.equal((js.match(/\["(?:tablet|capsule|softgel)-\d+"\s*,/g) || []).length, 73);
 console.log("PASS: damped return, refresh-rate independence, monotonic magnet, 73 sprite instances");

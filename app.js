@@ -8,7 +8,7 @@
   const ic = (name, cls = "") => `<i class="ic ${cls}" style="--ic:url(assets/ui/${name}.svg)"></i>`;
   const svg = (name, w, h, cls = "") => `<img class="${cls}" src="assets/ui/${name}.svg" width="${w}" height="${h}" alt="">`;
 
-  const status = tone => `<div class="status ${tone}"><span class="clock">5:13</span><span class="status-icons">${svg("figma-signal", 17.3, 11.5)}${svg("figma-wifi", 16.3, 11.4)}<span class="battery">76</span></span></div>`;
+  const status = tone => `<div class="status ${tone}"><span class="clock">5:13</span><span class="status-icons">${svg("figma-signal", 17.3, 11.5)}${svg("figma-wifi", 16.3, 11.4)}<span class="battery"></span></span></div>`;
 
   /* ───────────────────────── Home ───────────────────────── */
   const home = (d) => `
@@ -341,13 +341,13 @@
     demo.to(date, {opacity: "0"}, DZ.out(220));
     demo.to(time, {opacity: "0", transform: "translateY(-12px)"}, DZ.out(220));
     demo.anim(note, [{scale: .96}, {scale: 1}], {...DZ.panel(), fill: "forwards"});
-    demo.to(note, {transform: "translateY(-118px) scale(1)"}, DZ.panel());
+    demo.to(note, {transform: "translateY(-108px) scale(1)"}, DZ.panel());
     await demo.to(actions, {opacity: "1", transform: "translateY(0px) scale(1)"}, DZ.panel()).finished;
     await demo.wait(1500);
     const taken = $(actions, ".taken");
     await demo.anim(taken, [{background: "rgba(13,56,35,0)"}, {background: "rgba(13,56,35,.12)"}, {background: "rgba(13,56,35,0)"}], {duration: 380}).finished;
     demo.to(actions, {opacity: "0", transform: "translateY(-10px) scale(.96)"}, DZ.out(240));
-    await demo.to(note, {opacity: "0", transform: "translateY(-130px) scale(.96)"}, DZ.out(320)).finished;
+    await demo.to(note, {opacity: "0", transform: "translateY(-120px) scale(.96)"}, DZ.out(320)).finished;
     demo.to(date, {opacity: "1"}, DZ.out(400));
     await demo.to(time, {opacity: "1", transform: "translateY(0px)"}, DZ.out(400)).finished;
     await demo.wait(900);
@@ -369,12 +369,12 @@
   const dotFor = {19: "g", 20: "g", 21: "y", 22: "g", 23: "y", 24: "g", 25: "n", 26: "n", 27: "n", 28: "n", 29: "n"};
   const historyRows = day => days[day].map(([time, state, label]) =>
     `<div class="dose ${state}"><span class="dose-time">${time}</span>${tag(state, label)}${state === "active" ? `<span class="check open"></span>` : box(state)}</div>`).join("");
+  const STEP = 56; // calendar cell plus gap
 
   function buildHistory(demo) {
     const week = "SMTWTFS";
     const cells = Object.keys(dotFor).map(n => `<div class="day-cell" data-day="${n}"><small>${week[new Date(2026, 10, +n).getDay()]}</small><b>${n}</b><i class="${dotFor[n]}"></i></div>`).join("");
     $(demo.node, ".card-screen").innerHTML = `<div class="history">
-      <div class="history-head"><span>Dose history</span><span class="month">Nov 2026 ${ic("ic-dropdown")}</span></div>
       <div class="strip"><div class="strip-band"></div><div class="strip-track">${cells}</div></div>
       <div class="history-rows">${historyRows(24)}</div></div>`;
     selectDay(demo, 24, false);
@@ -383,7 +383,7 @@
     const stage = $(demo.node, ".card-screen");
     const track = $(stage, ".strip-track");
     const index = Object.keys(dotFor).indexOf(String(day));
-    const style = {transform: `translateX(${210 - 24 - index * 64}px)`};
+    const style = {transform: `translateX(${170 - 24 - index * STEP}px)`};
     $$(track, ".day-cell").forEach(c => c.classList.toggle("selected", c.dataset.day === String(day)));
     if (!animate) { Object.assign(track.style, style); return Promise.resolve(); }
     return demo.to(track, style, DZ.spring(.4, .06)).finished;
