@@ -48,8 +48,6 @@ class Demo {
     this.paused = true;
     this.started = false;
     this.cycle = 0;
-    // The hero loop is by far the longest scenario, so all of it (holds included) plays faster.
-    this.rate = node.dataset.demo === "add" ? 1.25 : 1;
     build(this);
   }
   // Animate towards the given inline style from whatever is on screen now (interruptible, no fill state).
@@ -61,7 +59,6 @@ class Demo {
   }
   anim(el, frames, timing) {
     const a = el.animate(frames, timing);
-    a.playbackRate = this.rate;
     if (this.paused) a.pause();
     return a;
   }

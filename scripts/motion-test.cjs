@@ -5,11 +5,11 @@ const path = require("node:path");
 const js = fs.readFileSync(path.join(__dirname, "../script.js"), "utf8");
 const cut = (from, to) => js.slice(js.indexOf(from), js.indexOf(to));
 const spring = vm.runInNewContext(cut("function spring(", "// Where a pill wants") + "\nspring");
-const attraction = vm.runInNewContext(cut("function attraction(", "// Push apart") + "\nattraction");
-function simulate(fps, seconds, target, value = 0, velocity = 0) {
+const attraction = vm.runInNewContext(cut("function attraction(", "function movePills") + "\nattraction");
+function simulate(fps, seconds, target, value = 0, velocity = 0, omega = 2.4) {
   let previous = value;
   for (let i = 0; i < Math.round(fps * seconds); i++) {
-    [value, velocity] = spring(value, velocity, target, 1 / fps);
+    [value, velocity] = spring(value, velocity, target, 1 / fps, omega);
     assert.ok(Number.isFinite(value) && Number.isFinite(velocity));
     if (target >= 0 && previous <= target && velocity >= 0) assert.ok(value <= target + 1e-8, "overshoots");
     previous = value;
@@ -20,6 +20,8 @@ const a = simulate(60, 1, 55), b = simulate(120, 1, 55), c = simulate(30, 1, 55)
 assert.ok(Math.abs(a[0] - b[0]) < 1e-8 && Math.abs(a[0] - c[0]) < 1e-8);
 const returned = simulate(60, 7, 0, ...a);
 assert.ok(Math.abs(returned[0]) < .001 && Math.abs(returned[1]) < .002);
+const [slow, mid, fast] = [1.2, 2.4, 4.2].map(omega => simulate(60, .5, 55, 0, 0, omega)[0]);
+assert.ok(slow < mid && mid < fast, "each plane has its own speed");
 let last = 0;
 for (let d = 700; d >= 240; d -= 10) {
   const [x, y] = attraction(d, 0, 200, 700);

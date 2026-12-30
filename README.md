@@ -17,9 +17,9 @@ Vercel is connected to this repository. `main` is production (https://dozpi-web.
 | File | Contents |
 | --- | --- |
 | `index.html`, `styles.css` | Page. `--u` is one Figma pixel of the 1920 px frame; tablet and phone layouts are adaptations of it. |
-| `script.js` | Info dialog, floating pills (non-overlapping placement and magnet), inertial wheel and trackpad scrolling, FAQ. |
+| `script.js` | Info dialog, floating pills (non-overlapping resting places; a magnet with its own speed per depth plane, no collisions), inertial wheel and trackpad scrolling, FAQ. |
 | `motion.js` | Springs with the `(duration, bounce)` pairs of `DozpiMotion.swift` and the pausable demo runner. |
-| `app.js`, `app.css` | Dozpi screens in the app's 375 × 812 pt coordinate system and the five looping scenarios. |
+| `app.js`, `app.css` | Dozpi screens in the app's 375 × 812 pt coordinate system the scroll-driven sheet and the four looping scenarios. |
 | `assets/type` | Headings and price as Figma outlines (the display optical size of Fraunces). Change the text there, and the hidden text in `index.html`, together. |
 | `assets/ui` | Original icons from the iOS asset catalogue and the Figma file. |
 | `assets/sketch` | Hand-drawn phone and card strokes from Figma. |
@@ -29,11 +29,13 @@ Vercel is connected to this repository. `main` is production (https://dozpi-web.
 
 Nothing is stored or sent; all data is illustrative. Screen copy, sheets and dose statuses follow the iOS sources at `28a9025`, including the 20-minute quick-mark window: future and overdue doses have no active checkbox.
 
-- Hero: Home → Add new → Medication → Enter manually → name and strength → Dose, Unit, Time and Remind before sheets → Add → updated Home.
-- Add card: the Figma card, then the same conversation continuing.
+- Hero: not a loop. Page scroll pulls Home's green surface down into Medication Details and back, as in `PanelHost.swift`.
+- Add card: the Figma card, then the same conversation, one exchange at a time.
 - Reminder card: notification with `Taken`, `Skip`, `Remind in 10 min`.
 - Timeline card: Medication Details dose history with day changes.
-- Recovery phone: Timeline → Treatments → Cold & Flu → Measurements.
+- Last phone: the Today timeline moves past the current time and doses are marked.
+
+The demos draw no tap marks and never zoom a screen.
 
 Demos pause off screen and in hidden tabs. With reduced motion the page is static.
 
@@ -48,7 +50,7 @@ node scripts/motion-test.cjs
 node scripts/smoke-test.mjs
 ```
 
-The browser test covers ten widths from 2560 to 320 px (overflow, clipped headings, console errors), dialog and FAQ, pill overlap, full-width footer, magnet attraction and return, a full cycle of every demo and pausing off screen.
+The browser test covers ten widths from 2560 to 320 px (overflow, clipped headings, console errors), dialog and FAQ, pill overlap, full-width footer, magnet attraction and return, the scroll-driven sheet, a full cycle of every demo and pausing off screen.
 
 Not yet checked: Safari, physical iPhones and iPads.
 

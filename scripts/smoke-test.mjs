@@ -15,7 +15,7 @@ for (const [w, h] of sizes) {
   assert.equal(await b.eval(`[...document.querySelectorAll(".title img")].every(i => i.getBoundingClientRect().right <= innerWidth && i.getBoundingClientRect().left >= 0)`), true, "heading clipped at " + w);
   assert.equal(await b.eval(`document.querySelectorAll(".pill").length`), 73);
   assert.equal(await b.eval(`[...document.querySelectorAll(".pill img")].every(i => getComputedStyle(i).filter === "none" && i.src.includes("/blur/") === (i.parentElement.dataset.depth === "near"))`), true, "only the foreground uses blurred sprites, and no live filters");
-  assert.equal(await b.eval(`[...document.querySelectorAll("[data-demo] .scaled, [data-demo].scaled, .phone-screen, .card-screen")].every(e => e.childElementCount > 0)`), true, "empty demo");
+  assert.equal(await b.eval(`[...document.querySelectorAll(".phone-screen, .card-screen")].every(e => e.childElementCount > 0)`), true, "empty demo");
   const overlap = await b.eval(`Math.max(0, ...[...document.querySelectorAll("[data-pills]")].flatMap(s => {
     const l = [...s.querySelectorAll(".pill:not([hidden])")].map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, Math.max(r.width, r.height) * .45]; });
     return l.flatMap((a, i) => l.slice(i + 1).map(c => a[2] + c[2] - Math.hypot(a[0] - c[0], a[1] - c[1])));
@@ -44,30 +44,45 @@ const first = `document.querySelector(".hero .pills-back .pill:not([hidden])")`;
 const centre = await b.eval(`(() => { const r = ${first}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
 const shift = async distance => {
   await b.mouse("mouseMoved", centre[0] + distance, centre[1]);
-  await b.sleep(2600);
+  await b.sleep(5000);
   return b.eval(`parseFloat(${first}.style.translate) || 0`);
 };
-const far = await shift(560), near = await shift(330);
+const far = await shift(460), near = await shift(270);
 assert.ok(far > 0 && near > far, `magnet ${far} → ${near}`);
 await b.eval(`document.documentElement.dispatchEvent(new PointerEvent("pointerleave"))`);
-await b.sleep(6000);
+await b.sleep(10000);
 assert.equal(await b.eval(`${first}.style.translate`), "", "pill did not return");
 console.log("PASS controls, magnet", far.toFixed(1), "→", near.toFixed(1), "px and return");
 
+// The first phone: the details sheet follows the page scroll in both directions.
+const sheet = () => b.eval(`[document.querySelector(".home-green").offsetHeight, document.querySelector(".surface-button").textContent]`);
+assert.deepEqual(await sheet(), [399, "Show timeline"]);
+await b.eval(`(() => { const r = document.querySelector("[data-scroll-sheet]").getBoundingClientRect(); scrollTo({top: r.top + scrollY + r.height / 2 - innerHeight / 2 + 20, behavior: "instant"}); })()`);
+await b.sleep(400);
+assert.deepEqual(await sheet(), [630, "Close"]);
+await b.eval("scrollTo({top: 0, behavior: 'instant'})");
+await b.sleep(400);
+assert.deepEqual(await sheet(), [399, "Show timeline"]);
+console.log("PASS sheet follows scroll");
+
+// No tap marks and no zoomed screens while the demos play.
+const calm = `!document.querySelector(".touch") && [...document.querySelectorAll(".screen, .talk, .history, .tl-view")].every(e => ["none", "1"].includes(getComputedStyle(e).scale))`;
+
 // Every demo plays a full cycle, pauses off screen and logs nothing.
-for (const [name, limit] of [["add", 110], ["feature-add", 45], ["reminder", 30], ["timeline", 40], ["recovery", 75]]) {
+for (const [name, limit] of [["feature-add", 45], ["reminder", 30], ["timeline", 40], ["recovery", 75]]) {
   const demo = `dozpiDemos.get(document.querySelector('[data-demo="${name}"]'))`;
   await b.eval(`document.querySelector('[data-demo="${name}"]').scrollIntoView({block: "center", behavior: "instant"})`);
   const start = Date.now();
   while (await b.eval(`${demo}.cycle`) < 1) {
     assert.ok(Date.now() - start < limit * 1000, name + " did not finish a cycle");
+    assert.equal(await b.eval(calm), true, name + " shows a tap mark or zooms");
     await b.sleep(500);
   }
   console.log("PASS cycle", name, ((Date.now() - start) / 1000).toFixed(1) + " s");
 }
 await b.eval("scrollTo({top: 0, behavior: 'instant'})");
 await b.sleep(400);
-assert.equal(await b.eval(`[...dozpiDemos.values()].filter(d => d.node.dataset.demo !== "add").every(d => d.paused && d.node.getAnimations({subtree: true}).every(a => a.playState !== "running"))`), true, "offscreen demo still running");
+assert.equal(await b.eval(`[...dozpiDemos.values()].every(d => d.paused && d.node.getAnimations({subtree: true}).every(a => a.playState !== "running"))`), true, "offscreen demo still running");
 assert.deepEqual(b.errors, []);
 console.log("PASS offscreen pause, no console errors");
 b.close();

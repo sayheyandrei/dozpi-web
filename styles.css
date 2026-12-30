@@ -43,7 +43,7 @@ main{position:relative;overflow:clip}
 .pills-back,.pills-front{position:absolute;inset:0;pointer-events:none}
 .pills-back{z-index:0}
 .pills-front{z-index:3}
-.pill{position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-50%);pointer-events:none;opacity:var(--opacity,1)}
+.pill{position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-50%);pointer-events:none}
 .pill img{width:100%;height:auto;transform:rotate(var(--angle));user-select:none}
 /* The blurred sprites carry 3% of padding (scripts/blur-pills.py). */
 .pill[data-depth="near"] img{width:106%;max-width:none;margin:-3%}
@@ -168,8 +168,7 @@ details p{font-size:var(--small);color:#ecf2e8c9;max-width:65ch;padding:0 48px m
   .title-hero img{width:calc(510 * var(--th))}
   .title-recovery img{width:calc(505 * var(--th) * .85)}
   .title-closing img{width:calc(597 * var(--th) * .85)}
-  .pill{width:calc(var(--w) * .8);opacity:calc(var(--opacity) * .7)}
-  .feature .pills-back .pill,.faq .pills-back .pill{opacity:.35}
+  .pill{width:calc(var(--w) * .8)}
   .pills-front{z-index:1}
 }
 @media(prefers-reduced-motion:reduce){
