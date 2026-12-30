@@ -104,7 +104,10 @@ const GAP = 14;
 function contentBoxes(section) {
   const base = section.getBoundingClientRect(), boxes = [];
   const add = r => { if (r.width && r.height) boxes.push({l:r.left-base.left,t:r.top-base.top,r:r.right-base.left,b:r.bottom-base.top}); };
-  section.querySelectorAll(".wordmark,.title img,.download,.phone,.card,.blister-box,.faq-list").forEach(el => add(el.getBoundingClientRect()));
+  section.querySelectorAll(".wordmark,.title img,.download,.phone,.card,.blister-box,.faq-list").forEach(el => {
+    const r = el.getBoundingClientRect(), stage = el.closest(".phone-stage");
+    add(stage ? new DOMRect(r.left, stage.getBoundingClientRect().top, r.width, r.height) : r);
+  });
   section.querySelectorAll(".content p").forEach(el => {
     if (el.closest("details")) return;
     const range = document.createRange();
@@ -121,7 +124,8 @@ function placePills() {
   resetPills();
   const wide = innerWidth > 900, narrow = innerWidth <= 640;
   for (const group of groups) {
-    const W = group.section.clientWidth, H = group.section.clientHeight;
+    const layer = group.section.querySelector(".pills-back");
+    const W = layer.clientWidth, H = layer.clientHeight;
     const boxes = contentBoxes(group.section);
     const placed = [];
     for (const p of group.pills) {
@@ -202,7 +206,7 @@ function movePills(time) {
   lastTime = time;
   let moving = false;
   // All geometry reads precede writes; only sections near the viewport move.
-  const active = groups.filter(g => sections.has(g.section)).map(g => [g, g.section.getBoundingClientRect()]);
+  const active = groups.filter(g => sections.has(g.section)).map(g => [g, g.section.querySelector(".pills-back").getBoundingClientRect()]);
   const scale = Math.min(1.2,Math.max(.65,innerWidth/1440));
   for (const [group, rect] of active) {
     for (const p of group.pills) {

@@ -83,6 +83,7 @@
   }
   const hero = $(document, "[data-scroll-sheet]"), stage = hero.parentElement;
   const heroScreen = $(hero, ".phone-screen");
+  const heroPills = $$(hero.closest("section"), ".pills-back, .pills-front");
   heroScreen.innerHTML = home();
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let sheetFrame = 0;
@@ -92,6 +93,8 @@
     const pinTop = parseFloat(getComputedStyle(hero).top) || 0;
     const travel = stage.offsetHeight - hero.offsetHeight;
     const done = travel > 0 ? (pinTop - stage.getBoundingClientRect().top) / (travel * .82) : 0;
+    const held = Math.max(0, Math.min(travel, pinTop - stage.getBoundingClientRect().top));
+    for (const layer of heroPills) layer.style.translate = `0 ${held.toFixed(1)}px`;
     setSheet(heroScreen, still.matches ? 0 : Math.max(0, Math.min(1, done)));
   }
   const requestSheet = () => { sheetFrame ||= requestAnimationFrame(followScroll); };

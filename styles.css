@@ -67,6 +67,8 @@ main{position:relative;overflow:clip}
 .phone-stage{width:100%;display:flex;flex-direction:column;align-items:center;--pw:min(max(300px,calc(544 * var(--u))),calc((100svh - 40px) * .4936))}
 .phone-stage .phone{position:sticky;top:max(20px,calc((100svh - var(--pw) * 2.0257) / 2));width:var(--pw)}
 .phone-stage::after{content:"";height:100svh}
+/* While the phone is pinned the hero pills stay put: their layers skip that stretch and ride along (app.js). */
+.hero .pills-back,.hero .pills-front{bottom:100svh}
 .phone-viewport{position:absolute;left:5.147%;top:1.815%;width:89.614%;height:95.789%;border-radius:13.13% / 6.06%;overflow:hidden;background:var(--cream);isolation:isolate}
 .phone-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .phone-side{position:absolute;width:1.103%;height:auto}
@@ -202,6 +204,7 @@ details p{font-size:var(--small);color:#ecf2e8c9;max-width:65ch;padding:0 48px m
   *,*::before,*::after{animation:none!important;transition:none!important}
   .pill{translate:none!important}
   .phone-stage::after{content:none}
+  .hero .pills-back,.hero .pills-front{bottom:0}
 }
 .pill[hidden]{display:none}
 
