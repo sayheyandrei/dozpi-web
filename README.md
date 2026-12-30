@@ -23,7 +23,7 @@ Vercel is connected to this repository. `main` is production (https://dozpi-web.
 | `assets/type` | Headings and price as Figma outlines (the display optical size of Fraunces). Change the text there, and the hidden text in `index.html`, together. |
 | `assets/ui` | Original icons from the iOS asset catalogue and the Figma file. |
 | `assets/sketch` | Hand-drawn phone and card strokes from Figma. |
-| `assets/pills` | 30 original pill images, sliced by `scripts/split-pills.py`. |
+| `assets/pills` | 30 original pill images, sliced by `scripts/split-pills.py`; `blur/` holds the foreground copies made by `scripts/blur-pills.py`. |
 
 ## Demonstrations
 

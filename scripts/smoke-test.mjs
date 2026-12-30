@@ -14,7 +14,7 @@ for (const [w, h] of sizes) {
   assert.equal(await b.eval("document.documentElement.scrollWidth"), w, "horizontal overflow at " + w);
   assert.equal(await b.eval(`[...document.querySelectorAll(".title img")].every(i => i.getBoundingClientRect().right <= innerWidth && i.getBoundingClientRect().left >= 0)`), true, "heading clipped at " + w);
   assert.equal(await b.eval(`document.querySelectorAll(".pill").length`), 73);
-  assert.equal(await b.eval(`[...document.querySelectorAll('.pill:not([data-depth="near"]) img')].every(i => getComputedStyle(i).filter === "none")`), true, "only the foreground may be blurred");
+  assert.equal(await b.eval(`[...document.querySelectorAll(".pill img")].every(i => getComputedStyle(i).filter === "none" && i.src.includes("/blur/") === (i.parentElement.dataset.depth === "near"))`), true, "only the foreground uses blurred sprites, and no live filters");
   assert.equal(await b.eval(`[...document.querySelectorAll("[data-demo] .scaled, [data-demo].scaled, .phone-screen, .card-screen")].every(e => e.childElementCount > 0)`), true, "empty demo");
   const overlap = await b.eval(`Math.max(0, ...[...document.querySelectorAll("[data-pills]")].flatMap(s => {
     const l = [...s.querySelectorAll(".pill:not([hidden])")].map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, Math.max(r.width, r.height) * .45]; });

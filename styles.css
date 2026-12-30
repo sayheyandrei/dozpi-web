@@ -45,7 +45,11 @@ main{position:relative;overflow:clip}
 .pills-front{z-index:3}
 .pill{position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-50%);pointer-events:none;opacity:var(--opacity,1)}
 .pill img{width:100%;height:auto;transform:rotate(var(--angle));user-select:none}
-.pill[data-depth="near"] img{filter:blur(var(--blur))}
+/* The blurred sprites carry 3% of padding (scripts/blur-pills.py). */
+.pill[data-depth="near"] img{width:106%;max-width:none;margin:-3%}
+/* Pills near the viewport get their own GPU layer, so moving one never repaints its neighbours. */
+.pill.live{transform:translate3d(-50%,-50%,0);will-change:translate}
+.pill.live img{backface-visibility:hidden}
 
 .hero{display:flex;flex-direction:column;align-items:center;padding:var(--space) var(--gutter);gap:var(--space)}
 .wordmark{width:calc(120 * var(--u));min-width:88px}
@@ -165,7 +169,6 @@ details p{font-size:var(--small);color:#ecf2e8c9;max-width:65ch;padding:0 48px m
   .title-recovery img{width:calc(505 * var(--th) * .85)}
   .title-closing img{width:calc(597 * var(--th) * .85)}
   .pill{width:calc(var(--w) * .8);opacity:calc(var(--opacity) * .7)}
-  .pill[data-depth="near"] img{filter:blur(2px)}
   .feature .pills-back .pill,.faq .pills-back .pill{opacity:.35}
   .pills-front{z-index:1}
 }

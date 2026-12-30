@@ -73,9 +73,9 @@ for (const key of Object.keys(extraLayouts)) layouts[key].push(...extraLayouts[k
 // Three planes: small and sharp behind the content, the sharp main layer, and a soft foreground.
 // travel: how far a pill may fly towards the cursor; radius: how far away it notices the cursor.
 const depths = {
-  far:{blur:0,opacity:.8,travel:130,radius:620},
-  mid:{blur:0,opacity:1,travel:200,radius:700},
-  near:{blur:2.5,opacity:.96,travel:260,radius:780}
+  far:{opacity:.8,travel:130,radius:620},
+  mid:{opacity:1,travel:200,radius:700},
+  near:{opacity:.96,travel:260,radius:780}
 };
 const pills = [];
 const groups = [];
@@ -89,9 +89,9 @@ for (const section of document.querySelectorAll("[data-pills]")) {
     el.className = "pill";
     el.dataset.depth = depth;
     const d = depths[depth], w = Math.round(width*1.48);
-    Object.entries({"--w":"clamp("+Math.round(w*.32)+"px,"+(w/19.2)+"vw,"+w+"px)","--angle":angle+"deg","--blur":d.blur+"px","--opacity":d.opacity}).forEach(([k,v])=>el.style.setProperty(k,v));
+    Object.entries({"--w":"clamp("+Math.round(w*.32)+"px,"+(w/19.2)+"vw,"+w+"px)","--angle":angle+"deg","--opacity":d.opacity}).forEach(([k,v])=>el.style.setProperty(k,v));
     const img = document.createElement("img");
-    img.src = "assets/pills/"+asset+".webp";
+    img.src = "assets/pills/"+(depth === "near" ? "blur/" : "")+asset+".webp";
     img.alt = "";
     img.decoding = "async";
     img.loading = section.dataset.pills === "hero" ? "eager" : "lazy";
@@ -167,6 +167,7 @@ const visibleSections = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (entry.isIntersecting) sections.add(entry.target);
     else sections.delete(entry.target);
+    for (const el of entry.target.querySelectorAll(".pill")) el.classList.toggle("live", entry.isIntersecting && finePointer.matches && !reducedMotion.matches);
   }
   wake();
 }, {rootMargin:"150px"});
