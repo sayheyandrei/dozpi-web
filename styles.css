@@ -103,13 +103,11 @@ main{position:relative;overflow:clip}
 
 .faq{padding:var(--space)}
 .faq-list{max-width:calc(1440 * var(--u));margin:auto}
-.faq details{border-bottom:2px dotted #ecf2e833}
-.faq details:last-child{border-bottom:0}
-.faq details:not(:last-child) summary{min-height:max(62px,calc(128 * var(--u) - 2px))}
+.faq details:not(:last-child){--dot:max(2px,calc(3 * var(--u)));background:radial-gradient(circle closest-side,#ecf2e84d 92%,#ecf2e800) left bottom/max(8px,calc(12.076 * var(--u))) var(--dot) repeat-x}
 summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;cursor:pointer;min-height:max(64px,calc(128 * var(--u)));font-size:max(17px,calc(32 * var(--u)));letter-spacing:calc(1 * var(--u));line-height:1.4;padding:10px 0}
 summary::-webkit-details-marker{display:none}
-.plusminus{position:relative;flex:none;width:max(28px,calc(48 * var(--u)));aspect-ratio:1}
-.plusminus::before,.plusminus::after{content:"";position:absolute;left:18%;right:18%;top:calc(50% - 1px);height:2px;border-radius:2px;background:currentColor;transition:rotate .62s cubic-bezier(.65,0,.25,1)}
+.plusminus{position:relative;flex:none;width:max(28px,calc(48 * var(--u)));aspect-ratio:1;opacity:.5}
+.plusminus::before,.plusminus::after{content:"";position:absolute;left:28%;right:28%;--line:max(1.5px,calc(3 * var(--u)));height:var(--line);top:calc(50% - var(--line) / 2);border-radius:3px;background:currentColor;transition:rotate .62s cubic-bezier(.65,0,.25,1)}
 .plusminus::after{rotate:90deg}
 details[open]:not(.closing-answer) .plusminus::after{rotate:0deg}
 details[open]:not(.closing-answer) .plusminus::before{rotate:180deg}
@@ -208,12 +206,20 @@ details p{font-size:var(--small);color:#ecf2e8c9;max-width:65ch;padding:0 48px m
 }
 .pill[hidden]{display:none}
 
-/* Internal pages */
-.doc-head{display:flex;align-items:center;justify-content:space-between;padding:clamp(24px,4vw,56px) var(--gutter)}
-.doc-back{color:inherit;text-decoration:none;font-size:var(--small);padding:8px 0}
-.doc-back:hover{text-decoration:underline;text-underline-offset:5px}
-.doc-logo{width:88px}
-.doc{max-width:760px;margin:0 auto;padding:clamp(32px,6vw,96px) var(--gutter) 120px}
-.doc h1{font:400 clamp(36px,5vw,64px)/1.1 Fraunces,ui-serif,Georgia,serif;margin-bottom:40px}
+/* Internal pages: a large sheet over the page, inset from the edges; it alone scrolls. */
+:root{--inset:16px}
+@media(min-width:768px){:root{--inset:32px}}
+@media(min-width:1200px){:root{--inset:48px}}
+@media(min-width:1600px){:root{--inset:64px}}
+html.modal-open{overflow:hidden}
+.page-popup{position:fixed;left:var(--inset);top:var(--inset);width:calc(100% - 2 * var(--inset));height:calc(100vh - 2 * var(--inset));height:calc(100dvh - 2 * var(--inset));max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:max(20px,calc(32 * var(--u)));background:var(--cream);color:var(--green);overflow:hidden}
+.page-popup::backdrop{background:#001e14cc}
+.page-popup[open]{animation:popup-in .45s cubic-bezier(.22,1,.36,1)}
+@keyframes popup-in{from{opacity:0;translate:0 24px}}
+.popup-close{position:absolute;z-index:1;top:16px;left:calc(50% - 28px);width:56px;height:56px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--lime);color:var(--green)}
+.popup-close:hover{background:#a3e023}
+.popup-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;outline:0}
+.doc{max-width:760px;margin:0 auto;padding:112px 24px 64px}
+.doc h1{font:400 clamp(34px,5vw,64px)/1.1 Fraunces,ui-serif,Georgia,serif;margin-bottom:40px;text-align:center}
 .doc h2{font:400 clamp(22px,2.4vw,32px)/1.2 Fraunces,ui-serif,Georgia,serif;margin:56px 0 20px}
-.doc p{font-size:var(--small);color:#ecf2e8c9;margin-bottom:20px}
+.doc p{font-size:var(--small);margin-bottom:20px}

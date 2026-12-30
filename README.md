@@ -43,7 +43,7 @@ The screens are a web reconstruction, not captures of the native app. On non-App
 
 ## Internal pages and price
 
-`privacy.html`, `terms.html`, `support.html`, `contact.html` (back button in `page.js`). The privacy and disclaimer text is the app's own (`Settings.swift`); terms, support and contact are pre-release placeholders.
+`privacy.html`, `terms.html`, `support.html`, `contact.html` (footer links open them as an inset sheet over the site; visited directly they look the same, close button in `page.js`). The privacy and disclaimer text is the app's own (`Settings.swift`); terms, support and contact are pre-release placeholders.
 
 `api/geo.js` (Vercel Edge Function) returns the visitor's country; `script.js` swaps the currency. The price points in `script.js` are placeholders until matched with App Store Connect. Test with `?country=RU`.
 

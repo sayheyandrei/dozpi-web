@@ -28,21 +28,31 @@ for (const [w, h] of sizes) {
   b.close();
 }
 
-// Internal pages open from the footer and lead back.
-{
-  const b = await launch({width: 390, height: 844});
+// Footer pages open as an inset sheet; the site underneath does not scroll; each also works on its own.
+for (const [w, h, inset] of [[1920, 1080, 64], [1440, 900, 48], [1024, 768, 32], [390, 844, 16]]) {
+  const b = await launch({width: w, height: h});
+  await b.viewport(w, h);
+  await b.goto(url);
   for (const name of ["privacy", "terms", "support", "contact"]) {
-    await b.goto(url);
+    await b.eval(`document.querySelector('.footer a[href="${name}.html"]').scrollIntoView({block: "center", behavior: "instant"})`);
+    const before = await b.eval("scrollY");
     await b.eval(`document.querySelector('.footer a[href="${name}.html"]').click()`);
-    await b.sleep(600);
-    assert.equal(await b.eval("location.pathname"), "/" + name + ".html");
-    assert.equal(await b.eval("document.documentElement.scrollWidth <= innerWidth && !!document.querySelector('h1')"), true, name);
-    await b.eval(`document.querySelector("[data-back]").click()`);
-    await b.sleep(600);
-    assert.equal(await b.eval("location.pathname"), "/", "back from " + name);
+    await b.sleep(700);
+    const box = await b.eval(`(() => { const r = document.querySelector("#page-popup").getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round); })()`);
+    assert.deepEqual(box, [inset, inset, inset, inset], name + " inset at " + w);
+    await b.mouse("mouseWheel", w / 2, h / 2, {deltaX: 0, deltaY: -600});
+    await b.sleep(500);
+    assert.equal(await b.eval("scrollY"), before, "page scrolled under " + name);
+    assert.equal(await b.eval(`!!document.querySelector("#page-popup h1")`), true);
+    await b.eval(`document.querySelector("#page-popup .popup-close").click()`);
+    await b.sleep(500);
+    assert.equal(await b.eval(`document.querySelector("#page-popup").open || location.pathname !== "/"`), false, "close " + name);
+    assert.equal(await b.eval("scrollY"), before, "position lost after " + name);
   }
+  await b.goto(url + "privacy.html");
+  assert.equal(await b.eval("document.documentElement.scrollWidth <= innerWidth && !!document.querySelector('.page-popup h1')"), true);
   assert.deepEqual(b.errors, []);
-  console.log("PASS internal pages and back");
+  console.log("PASS popups", w);
   b.close();
 }
 
@@ -50,7 +60,7 @@ const b = await launch({width: 1440, height: 900});
 await b.goto(url);
 // Controls.
 await b.eval(`document.querySelector("[data-download]").click()`);
-assert.equal(await b.eval(`document.querySelector("dialog").open`), true);
+assert.equal(await b.eval(`document.querySelector("#info-dialog").open`), true);
 await b.eval(`document.querySelector(".dialog-ok").click()`);
 await b.eval(`document.querySelector(".faq summary").click()`);
 await b.sleep(900);

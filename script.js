@@ -266,7 +266,7 @@ function scrollWheel(t) {
 }
 window.addEventListener("wheel",e=>{
   if(reducedMotion.matches||!finePointer.matches||e.ctrlKey||e.shiftKey||!e.cancelable||
-     Math.abs(e.deltaX)>Math.abs(e.deltaY)||dialog.open) {stopWheel();return;}
+     Math.abs(e.deltaX)>Math.abs(e.deltaY)||document.querySelector("dialog[open]")) {stopWheel();return;}
   for(let n=e.target;n&&n!==document.body;n=n.parentElement) {
     if(n instanceof HTMLElement && n.scrollHeight>n.clientHeight+1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) {stopWheel();return;}
   }
@@ -313,9 +313,9 @@ const arc = document.querySelector(".footer-arc");
 let decorFrame = 0;
 function decorate() {
   decorFrame = 0;
-  const clamp = v => Math.max(-1, Math.min(1, v));
+  const clamp = v => Math.max(0, Math.min(1, v));
   const panel = pricingPanel.parentElement.getBoundingClientRect();
-  // -1 above the middle of the window, 0 centred, 1 below it.
+  // 1 below the window, 0 from the moment it reaches the middle: after that it stands straight.
   const q = reducedMotion.matches ? 0 : clamp((panel.top + panel.height / 2 - innerHeight / 2) / ((innerHeight + panel.height) / 2));
   pricingPanel.style.setProperty("--q", q.toFixed(4));
   const box = footer.getBoundingClientRect();
@@ -346,3 +346,40 @@ async function localPrice() {
   price.innerHTML = `<span class="price-text">${text}</span>`;
 }
 localPrice();
+
+// Footer pages open as a sheet over the site. The address follows, so Back closes it and a reload
+// (or a visit without scripts) shows the same text as a standalone page.
+const popup = document.querySelector("#page-popup");
+const popupScroll = popup.querySelector(".popup-scroll");
+async function showPage(url) {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(response.status);
+    const page = new DOMParser().parseFromString(await response.text(), "text/html");
+    popup.querySelector(".doc").innerHTML = page.querySelector(".doc").innerHTML;
+  } catch { location.assign(url); return false; }
+  stopWheel();
+  document.documentElement.classList.add("modal-open");
+  if (!popup.open) popup.showModal();
+  popupScroll.scrollTop = 0;
+  popupScroll.focus({preventScroll: true});
+  return true;
+}
+for (const link of document.querySelectorAll(".footer nav a")) {
+  link.addEventListener("click", async event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+    event.preventDefault();
+    const url = link.getAttribute("href");
+    if (await showPage(url)) history.pushState({popup: url}, "", url);
+  });
+}
+popup.querySelector(".popup-close").addEventListener("click", () => popup.close());
+popup.addEventListener("click", event => { if (event.target === popup) popup.close(); });
+popup.addEventListener("close", () => {
+  document.documentElement.classList.remove("modal-open");
+  if (history.state?.popup) history.back();
+});
+window.addEventListener("popstate", event => {
+  if (event.state?.popup) showPage(event.state.popup);
+  else if (popup.open) popup.close();
+});
