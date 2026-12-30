@@ -47,10 +47,6 @@ The screens are a web reconstruction, not captures of the native app. On non-App
 
 `api/geo.js` (Vercel Edge Function) returns the visitor's country; `script.js` swaps the currency. The price points in `script.js` are placeholders until matched with App Store Connect. Test with `?country=RU`.
 
-## Second pill layout
-
-`?pills=2` swaps the hero-style floating pills for one plane of top-view pills, thinner towards the middle, (`assets/pills/surface/`, cut from three sheets by `scripts/cut-surface-pills.swift`). The default layout is unchanged.
-
 ## Verification
 
 Needs Node 22 and Google Chrome; no packages. Serve the folder on port 8753, then:

@@ -69,88 +69,13 @@ const depths = {
   mid:{travel:180,radius:700,speed:2.4},
   near:{travel:300,radius:800,speed:4.2}
 };
-// Second pill layout, for comparison: open the site with ?pills=2.
-// One plane of top-view pills lying densely on the surface, clear of the content and of each other.
-const surface = new URLSearchParams(location.search).get("pills") === "2";
-// Sprite pixel sizes (scripts/cut-surface-pills.swift): the pill's longer side is 320px, the rest is its shadow.
-const surfaceSizes = {"capsule-1":[384,196],"capsule-2":[384,241],"capsule-3":[384,355],"capsule-4":[317,384],"capsule-5":[201,384],"capsule-6":[262,384],"capsule-7":[379,384],"capsule-8":[325,384],"capsule-9":[384,219],"softgel-1":[384,230],"softgel-2":[384,253],"softgel-3":[384,349],"softgel-4":[309,384],"softgel-5":[247,384],"softgel-6":[269,384],"softgel-7":[384,367],"softgel-8":[384,255],"softgel-9":[384,224],"tablet-1":[380,384],"tablet-2":[381,384],"tablet-3":[381,384],"tablet-4":[379,384],"tablet-5":[380,384],"tablet-6":[380,384],"tablet-7":[382,384],"tablet-8":[381,384],"tablet-9":[381,384]};
-// Direction of each sprite's long axis, degrees clockwise from horizontal, in sheet order.
-const axes = {capsule:[0,-14,-40,-58,90,-71,45,57,7], softgel:[0,-10,-36,-58,90,70,45,15,0]};
-// Longer side relative to a capsule, and width to length. A pill is a run of circles along its axis.
-const shapes = {capsule:{length:1,width:.41}, softgel:{length:.94,width:.56}, tablet:{length:.84,width:1}};
-// The pull towards the cursor: every pill shifts by PULL of its distance, fading out over SIGMA.
-// Neighbours can close in by at most PULL of the space between their centres, which the layout leaves free.
-const PULL = .4, SIGMA = 520;
-function sway(dx, dy, scale) {
-  const k = PULL * Math.exp(-(dx * dx + dy * dy) / (2 * (SIGMA * scale) ** 2));
-  return [dx * k, dy * k];
-}
-function shapeOf(type, index, size) {
-  const length = size * shapes[type].length, r = length * shapes[type].width / 2;
-  const angle = (axes[type]?.[index - 1] || 0) * Math.PI / 180, reach = length / 2 - r;
-  const steps = reach > 1 ? [-1, -.5, 0, .5, 1] : [0];
-  return {r, bound: length / 2, circles: steps.map(t => [Math.cos(angle) * reach * t, Math.sin(angle) * reach * t])};
-}
-// The same seed gives the same scatter on every visit.
-function random(seed) {
-  return () => {
-    seed = seed + 0x6D2B79F5 | 0;
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-function clearOf(a, ax, ay, b) {
-  const apart = Math.hypot(ax - b.hx, ay - b.hy);
-  if (apart * (1 - PULL) > a.bound + b.shape.bound + 6) return true;
-  const space = Math.max(6, PULL * apart + 2);
-  return a.circles.every(([x1, y1]) => b.shape.circles.every(([x2, y2]) =>
-    Math.hypot(ax + x1 - b.hx - x2, ay + y1 - b.hy - y2) >= a.r + b.shape.r + space));
-}
-function scatter(group, number) {
-  const layer = group.section.querySelector(".pills-back");
-  layer.textContent = "";
-  group.pills = [];
-  const W = layer.clientWidth, H = layer.clientHeight;
-  if (!W || !H) return; // hidden on phones
-  const boxes = contentBoxes(group.section), next = random(number * 97 + 11);
-  const size = Math.max(64, Math.min(132, innerWidth * .068));
-  const types = Object.keys(shapes);
-  const wanted = Math.round(W * H / (size * size * 7.5));
-  const live = sections.has(group.section) && finePointer.matches && !reducedMotion.matches;
-  let type = types[number % 3];
-  for (let attempt = 0; attempt < 9000 && group.pills.length < wanted; attempt++) {
-    const index = 1 + Math.floor(next() * 9), shape = shapeOf(type, index, size);
-    // Drawn towards the sides: the nearer the middle of the page, the fewer pills.
-    const inward = next() ** 2 * (W / 2 - shape.bound);
-    const x = next() < .5 ? shape.bound + inward : W - shape.bound - inward, y = shape.bound + next() * (H - shape.bound * 2);
-    if (shape.circles.some(([cx, cy]) => boxes.some(box => hitsBox(x + cx, y + cy, shape.r + 48, box)))) continue;
-    if (!group.pills.every(other => clearOf(shape, x, y, other))) continue;
-    const name = type + "-" + index, [pw, ph] = surfaceSizes[name];
-    const el = document.createElement("span"), img = document.createElement("img");
-    el.className = live ? "pill live" : "pill";
-    el.style.cssText = `width:${(pw * size * shapes[type].length / 320).toFixed(1)}px;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`;
-    img.src = "assets/pills/surface/" + name + ".webp";
-    img.alt = "";
-    img.width = pw;
-    img.height = ph;
-    img.decoding = "async";
-    img.loading = "lazy";
-    img.draggable = false;
-    el.append(img);
-    layer.append(el);
-    group.pills.push({el, shape, hx:x, hy:y, x:0, y:0, px:0, py:0, vx:0, vy:0, applied:""});
-    // A different kind next, picked at random, so the types stay mixed.
-    type = types[(types.indexOf(type) + 1 + Math.floor(next() * 2)) % 3];
-  }
-}
 const pills = [];
 const groups = [];
 const sections = new Set();
 for (const section of document.querySelectorAll("[data-pills]")) {
   const group = {section, pills: []};
   groups.push(group);
-  for (const [asset,x,y,width,angle,depth] of surface ? [] : layouts[section.dataset.pills] || []) {
+  for (const [asset,x,y,width,angle,depth] of layouts[section.dataset.pills] || []) {
     const layer = section.querySelector(depth === "near" ? ".pills-front" : ".pills-back");
     const el = document.createElement("span");
     el.className = "pill";
@@ -197,12 +122,6 @@ const hitsBox = (x, y, r, box) => Math.hypot(x - Math.max(box.l, Math.min(box.r,
 // so no two ever overlap. A pill with no room left on a small screen is left out.
 function placePills() {
   resetPills();
-  if (surface) {
-    groups.forEach(scatter);
-    pills.splice(0, pills.length, ...groups.flatMap(g => g.pills));
-    wake();
-    return;
-  }
   const wide = innerWidth > 900, narrow = innerWidth <= 640;
   for (const group of groups) {
     const layer = group.section.querySelector(".pills-back");
@@ -293,14 +212,9 @@ function movePills(time) {
     for (const p of group.pills) {
       if (p.el.hidden) continue;
       let tx=0,ty=0;
-      if (pointer) {
-        const dx=pointer.x-rect.left-p.hx, dy=pointer.y-rect.top-p.hy;
-        [tx,ty]=surface ? sway(dx,dy,scale) : attraction(dx,dy,p.depth.travel*scale,p.depth.radius*scale);
-      }
-      // One spring for the whole surface keeps its pills from running into each other.
-      const speed=surface ? 3.2 : p.depth.speed;
-      [p.x,p.vx]=spring(p.x,p.vx,tx,dt,speed);
-      [p.y,p.vy]=spring(p.y,p.vy,ty,dt,speed);
+      if (pointer) [tx,ty]=attraction(pointer.x-rect.left-p.hx,pointer.y-rect.top-p.hy,p.depth.travel*scale,p.depth.radius*scale);
+      [p.x,p.vx]=spring(p.x,p.vx,tx,dt,p.depth.speed);
+      [p.y,p.vy]=spring(p.y,p.vy,ty,dt,p.depth.speed);
       if (!pointer && Math.abs(p.x)+Math.abs(p.y)+Math.abs(p.vx)+Math.abs(p.vy)<.2) p.x=p.y=p.vx=p.vy=0;
     }
     for (const p of group.pills) {
