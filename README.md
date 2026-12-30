@@ -49,7 +49,7 @@ The screens are a web reconstruction, not captures of the native app. On non-App
 
 ## Second pill layout
 
-`?pills=2` swaps the hero-style floating pills for one dense plane of top-view pills (`assets/pills/surface/`, cut from three sheets by `scripts/cut-surface-pills.swift`). The default layout is unchanged.
+`?pills=2` swaps the hero-style floating pills for one plane of top-view pills, thinner towards the middle, (`assets/pills/surface/`, cut from three sheets by `scripts/cut-surface-pills.swift`). The default layout is unchanged.
 
 ## Verification
 

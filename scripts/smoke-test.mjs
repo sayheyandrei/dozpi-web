@@ -28,7 +28,7 @@ for (const [w, h] of sizes) {
   b.close();
 }
 
-// The second pill layout: dense, never overlapping (also while following the cursor), clear of the content.
+// The second pill layout: thinner towards the middle, never overlapping (also while following the cursor), clear of the content.
 for (const [w, h] of [[1920, 1080], [1440, 900], [1024, 768]]) {
   const b = await launch({width: w, height: h});
   await b.viewport(w, h);
@@ -38,7 +38,7 @@ for (const [w, h] of [[1920, 1080], [1440, 900], [1024, 768]]) {
     const a = g.pills[i], c = g.pills[j];
     if (a.shape.circles.some(([x1, y1]) => c.shape.circles.some(([x2, y2]) => Math.hypot(a.hx + a.x + x1 - c.hx - c.x - x2, a.hy + a.y + y1 - c.hy - c.y - y2) < a.shape.r + c.shape.r))) n++; } return n; })()`;
   const counts = await b.eval("groups.map(g => g.pills.length)");
-  assert.ok(counts.every(n => n > 8), "sparse surface " + counts);
+  assert.ok(counts.every(n => n > 4), "sparse surface " + counts);
   assert.equal(await b.eval(overlaps), 0);
   for (const [x, y] of [[w * .2, h * .3], [w * .8, h * .7], [w * .5, h * .5]]) {
     await b.mouse("mouseMoved", x, y);
@@ -46,7 +46,7 @@ for (const [w, h] of [[1920, 1080], [1440, 900], [1024, 768]]) {
     assert.equal(await b.eval(overlaps), 0, "overlap while attracted");
   }
   await b.sleep(1500);
-  assert.ok(await b.eval("Math.max(...groups[0].pills.map(p => Math.hypot(p.x, p.y)))") > 25, "no pull");
+  assert.ok(await b.eval("Math.max(...groups[0].pills.map(p => Math.hypot(p.x, p.y)))") > 70, "weak pull");
   assert.equal(await b.eval(overlaps), 0, "overlap at rest near cursor");
   assert.deepEqual(b.errors, []);
   console.log("PASS surface pills", w, counts.join(" "));

@@ -80,7 +80,7 @@ const axes = {capsule:[0,-14,-40,-58,90,-71,45,57,7], softgel:[0,-10,-36,-58,90,
 const shapes = {capsule:{length:1,width:.41}, softgel:{length:.94,width:.56}, tablet:{length:.84,width:1}};
 // The pull towards the cursor: every pill shifts by PULL of its distance, fading out over SIGMA.
 // Neighbours can close in by at most PULL of the space between their centres, which the layout leaves free.
-const PULL = .22, SIGMA = 460;
+const PULL = .4, SIGMA = 520;
 function sway(dx, dy, scale) {
   const k = PULL * Math.exp(-(dx * dx + dy * dy) / (2 * (SIGMA * scale) ** 2));
   return [dx * k, dy * k];
@@ -102,7 +102,7 @@ function random(seed) {
 }
 function clearOf(a, ax, ay, b) {
   const apart = Math.hypot(ax - b.hx, ay - b.hy);
-  if (apart > (a.bound + b.shape.bound) * 1.5) return true;
+  if (apart * (1 - PULL) > a.bound + b.shape.bound + 6) return true;
   const space = Math.max(6, PULL * apart + 2);
   return a.circles.every(([x1, y1]) => b.shape.circles.every(([x2, y2]) =>
     Math.hypot(ax + x1 - b.hx - x2, ay + y1 - b.hy - y2) >= a.r + b.shape.r + space));
@@ -116,12 +116,15 @@ function scatter(group, number) {
   const boxes = contentBoxes(group.section), next = random(number * 97 + 11);
   const size = Math.max(64, Math.min(132, innerWidth * .068));
   const types = Object.keys(shapes);
+  const wanted = Math.round(W * H / (size * size * 7.5));
   const live = sections.has(group.section) && finePointer.matches && !reducedMotion.matches;
   let type = types[number % 3];
-  for (let attempt = 0; attempt < 9000; attempt++) {
+  for (let attempt = 0; attempt < 9000 && group.pills.length < wanted; attempt++) {
     const index = 1 + Math.floor(next() * 9), shape = shapeOf(type, index, size);
-    const x = shape.bound + next() * (W - shape.bound * 2), y = shape.bound + next() * (H - shape.bound * 2);
-    if (shape.circles.some(([cx, cy]) => boxes.some(box => hitsBox(x + cx, y + cy, shape.r + 14, box)))) continue;
+    // Drawn towards the sides: the nearer the middle of the page, the fewer pills.
+    const inward = next() ** 2 * (W / 2 - shape.bound);
+    const x = next() < .5 ? shape.bound + inward : W - shape.bound - inward, y = shape.bound + next() * (H - shape.bound * 2);
+    if (shape.circles.some(([cx, cy]) => boxes.some(box => hitsBox(x + cx, y + cy, shape.r + 48, box)))) continue;
     if (!group.pills.every(other => clearOf(shape, x, y, other))) continue;
     const name = type + "-" + index, [pw, ph] = surfaceSizes[name];
     const el = document.createElement("span"), img = document.createElement("img");
@@ -295,7 +298,7 @@ function movePills(time) {
         [tx,ty]=surface ? sway(dx,dy,scale) : attraction(dx,dy,p.depth.travel*scale,p.depth.radius*scale);
       }
       // One spring for the whole surface keeps its pills from running into each other.
-      const speed=surface ? 2.6 : p.depth.speed;
+      const speed=surface ? 3.2 : p.depth.speed;
       [p.x,p.vx]=spring(p.x,p.vx,tx,dt,speed);
       [p.y,p.vy]=spring(p.y,p.vy,ty,dt,speed);
       if (!pointer && Math.abs(p.x)+Math.abs(p.y)+Math.abs(p.vx)+Math.abs(p.vy)<.2) p.x=p.y=p.vx=p.vy=0;
