@@ -24,6 +24,25 @@ for (const [w, h] of sizes) {
   assert.equal(await b.eval(`document.querySelector(".footer").offsetWidth`), w, "footer is not full width");
   assert.deepEqual(b.errors, [], "console errors at " + w);
   console.log("PASS layout", w);
+  if (w === 390) assert.equal(await b.eval(`[...document.querySelectorAll(".pill")].filter(p => p.offsetParent).length`), 0, "pills on a phone");
+  b.close();
+}
+
+// Internal pages open from the footer and lead back.
+{
+  const b = await launch({width: 390, height: 844});
+  for (const name of ["privacy", "terms", "support", "contact"]) {
+    await b.goto(url);
+    await b.eval(`document.querySelector('.footer a[href="${name}.html"]').click()`);
+    await b.sleep(600);
+    assert.equal(await b.eval("location.pathname"), "/" + name + ".html");
+    assert.equal(await b.eval("document.documentElement.scrollWidth <= innerWidth && !!document.querySelector('h1')"), true, name);
+    await b.eval(`document.querySelector("[data-back]").click()`);
+    await b.sleep(600);
+    assert.equal(await b.eval("location.pathname"), "/", "back from " + name);
+  }
+  assert.deepEqual(b.errors, []);
+  console.log("PASS internal pages and back");
   b.close();
 }
 
@@ -34,10 +53,10 @@ await b.eval(`document.querySelector("[data-download]").click()`);
 assert.equal(await b.eval(`document.querySelector("dialog").open`), true);
 await b.eval(`document.querySelector(".dialog-ok").click()`);
 await b.eval(`document.querySelector(".faq summary").click()`);
-await b.sleep(500);
+await b.sleep(900);
 assert.equal(await b.eval(`document.querySelector(".faq details").open`), true);
 await b.eval(`document.querySelector(".faq summary").click()`);
-await b.sleep(500);
+await b.sleep(900);
 assert.equal(await b.eval(`document.querySelector(".faq details").open`), false);
 // Magnet: a pill moves towards a nearby cursor, more when it is closer, and returns home.
 const first = `document.querySelector(".hero .pills-back .pill:not([hidden])")`;
@@ -57,16 +76,17 @@ console.log("PASS controls, magnet", far.toFixed(1), "→", near.toFixed(1), "px
 // The first phone: the details sheet follows the page scroll in both directions.
 const sheet = () => b.eval(`[document.querySelector(".home-green").offsetHeight, document.querySelector(".surface-button").textContent]`);
 assert.deepEqual(await sheet(), [399, "Show timeline"]);
-await b.eval(`(() => { const r = document.querySelector("[data-scroll-sheet]").getBoundingClientRect(); scrollTo({top: r.top + scrollY + r.height / 2 - innerHeight / 2 + 20, behavior: "instant"}); })()`);
+await b.eval(`(() => { const s = document.querySelector(".phone-stage"); scrollTo({top: s.getBoundingClientRect().top + scrollY + s.offsetHeight - s.querySelector(".phone").offsetHeight - 60, behavior: "instant"}); })()`);
 await b.sleep(400);
 assert.deepEqual(await sheet(), [630, "Close"]);
+assert.equal(await b.eval(`(() => { const r = document.querySelector("[data-scroll-sheet]").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`), true, "pinned phone does not fit the window");
 await b.eval("scrollTo({top: 0, behavior: 'instant'})");
 await b.sleep(400);
 assert.deepEqual(await sheet(), [399, "Show timeline"]);
 console.log("PASS sheet follows scroll");
 
 // No tap marks and no zoomed screens while the demos play.
-const calm = `!document.querySelector(".touch") && [...document.querySelectorAll(".screen, .talk, .history, .tl-view")].every(e => ["none", "1"].includes(getComputedStyle(e).scale))`;
+const calm = `!document.querySelector(".touch") && [...document.querySelectorAll(".screen, .mini-chat, .history, .tl-view")].every(e => ["none", "1"].includes(getComputedStyle(e).scale))`;
 
 // Every demo plays a full cycle, pauses off screen and logs nothing.
 for (const [name, limit] of [["feature-add", 45], ["reminder", 30], ["timeline", 40], ["recovery", 75]]) {

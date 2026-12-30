@@ -29,17 +29,23 @@ Vercel is connected to this repository. `main` is production (https://dozpi-web.
 
 Nothing is stored or sent; all data is illustrative. Screen copy, sheets and dose statuses follow the iOS sources at `28a9025`, including the 20-minute quick-mark window: future and overdue doses have no active checkbox.
 
-- Hero: not a loop. Page scroll pulls Home's green surface down into Medication Details and back, as in `PanelHost.swift`.
-- Add card: the Figma card, then the same conversation, one exchange at a time.
-- Reminder card: notification with `Taken`, `Skip`, `Remind in 10 min`.
-- Timeline card: Medication Details dose history with day changes.
-- Last phone: the Today timeline moves past the current time and doses are marked.
+- Hero: the phone is pinned while page scroll lowers Home's green surface into Medication Details, and back.
+- Add card: questions, choices and fields fade up one by one into fixed places.
+- Reminder card: reminders stack like on the Lock Screen, spread into a list, then one opens its three actions.
+- Timeline card: three dates switch over dose rows that never move.
+- Last phone: the "now" line travels down the day and doses are marked; the screen follows only when the day is longer than the phone.
 
-The demos draw no tap marks and never zoom a screen.
+The demos draw no tap marks, no press effects, no blur and never zoom a screen.
 
 Demos pause off screen and in hidden tabs. With reduced motion the page is static.
 
 The screens are a web reconstruction, not captures of the native app. On non-Apple systems the system fonts fall back, so line breaks inside the demos can differ.
+
+## Internal pages and price
+
+`privacy.html`, `terms.html`, `support.html`, `contact.html` (back button in `page.js`). The privacy and disclaimer text is the app's own (`Settings.swift`); terms, support and contact are pre-release placeholders.
+
+`api/geo.js` (Vercel Edge Function) returns the visitor's country; `script.js` swaps the currency. The price points in `script.js` are placeholders until matched with App Store Connect. Test with `?country=RU`.
 
 ## Verification
 

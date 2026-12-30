@@ -23,10 +23,12 @@
         <p>Keep track of your medications, treatments and daily doses.<br class="desktop-break"> For yourself and the people you care about.</p>
         <button class="download" type="button" data-download><img src="assets/ui/figma-apple.svg" alt="" width="40" height="40">Download for iOS</button>
       </div>
+      <div class="phone-stage">
       <div class="phone content" role="img" aria-label="Dozpi home screen. Scrolling the page opens the details of Vitamin D3." data-scroll-sheet>
         <img class="phone-side left a" src="assets/ui/figma-side-left.svg" alt=""><img class="phone-side left b" src="assets/ui/figma-side-left.svg" alt=""><img class="phone-side right" src="assets/ui/figma-side-right.svg" alt="">
         <div class="phone-viewport scaled" data-width="375"><div class="phone-screen" aria-hidden="true"></div></div>
         <img class="phone-frame" src="assets/sketch/phone.webp" width="1088" height="2204" alt="">
+      </div>
       </div>
       <div class="pills-front" aria-hidden="true"></div>
     </section>
@@ -46,7 +48,7 @@
 
     <section class="feature feature-reverse green-section" data-pills="reminder">
       <div class="pills-back" aria-hidden="true"></div>
-      <div class="card content" role="img" aria-label="Animated medication reminder with the actions Taken, Skip and Remind in 10 min." data-demo="reminder">
+      <div class="card content" role="img" aria-label="Animated stack of medication reminders with the actions Taken, Skip and Remind in 10 min." data-demo="reminder">
         <div class="card-face scaled" data-width="340" style="--w:340px;--h:223.43px"><div class="card-screen" aria-hidden="true"></div></div>
         <img class="card-edge" src="assets/sketch/card-c.webp" alt="" loading="lazy">
       </div>
@@ -63,7 +65,7 @@
         <h2 class="title title-timeline"><span class="sr-only">Every dose in one timeline</span><picture aria-hidden="true"><img src="assets/type/timeline.svg" width="488" height="158" alt=""></picture></h2>
         <p>See what you’ve taken, what’s coming up and what you’ve missed. Look back at any day with a simple calendar view.</p>
       </div>
-      <div class="card content" role="img" aria-label="Animated dose history: choosing days in a calendar and seeing taken, missed and upcoming doses." data-demo="timeline">
+      <div class="card content" role="img" aria-label="Animated dose history: switching between three days and seeing taken, missed and upcoming doses." data-demo="timeline">
         <div class="card-face scaled" data-width="340" style="--w:340px;--h:223.43px"><div class="card-screen" aria-hidden="true"></div></div>
         <img class="card-edge" src="assets/sketch/card-c.webp" alt="" loading="lazy">
       </div>
@@ -96,13 +98,13 @@
     <section class="faq green-section" data-pills="faq" aria-label="Frequently asked questions">
       <div class="pills-back" aria-hidden="true"></div>
       <div class="faq-list content">
-        <details><summary>Is Dozpi a subscription?<span class="chevron" aria-hidden="true"><img src="assets/imgDropdown.svg" width="48" height="48" alt=""><img src="assets/imgDropdown.svg" width="48" height="48" alt=""></span></summary><p>No. Dozpi is a one-time purchase. All of its features are included.</p></details>
-        <details><summary>Do I need an account?<span class="chevron" aria-hidden="true"><img src="assets/imgDropdown.svg" width="48" height="48" alt=""><img src="assets/imgDropdown.svg" width="48" height="48" alt=""></span></summary><p>No registration or Dozpi account is needed. You can get started directly on your iPhone.</p></details>
-        <details><summary>Does Dozpi work offline?<span class="chevron" aria-hidden="true"><img src="assets/imgDropdown.svg" width="48" height="48" alt=""><img src="assets/imgDropdown.svg" width="48" height="48" alt=""></span></summary><p>Yes. Medication schedules, treatment records and local reminders work without an internet connection.</p></details>
-        <details><summary>Can I manage medications for my family?<span class="chevron" aria-hidden="true"><img src="assets/imgDropdown.svg" width="48" height="48" alt=""><img src="assets/imgDropdown.svg" width="48" height="48" alt=""></span></summary><p>Yes. Create individual profiles for the people you care about and manage their medication records on your device.</p></details>
-        <details><summary>Can I add medications by taking a photo?<span class="chevron" aria-hidden="true"><img src="assets/imgDropdown.svg" width="48" height="48" alt=""><img src="assets/imgDropdown.svg" width="48" height="48" alt=""></span></summary><p>Yes. Scan a medication package to help fill in its details, or enter them manually. Review the details before saving.</p></details>
-        <details><summary>Where is my health data stored?<span class="chevron" aria-hidden="true"><img src="assets/imgDropdown.svg" width="48" height="48" alt=""><img src="assets/imgDropdown.svg" width="48" height="48" alt=""></span></summary><p>Dozpi stores records locally on your iPhone. Version 1.0 does not sync them to Dozpi servers or through CloudKit.</p></details>
-        <details><summary>Can I protect my information?<span class="chevron" aria-hidden="true"><img src="assets/imgDropdown.svg" width="48" height="48" alt=""><img src="assets/imgDropdown.svg" width="48" height="48" alt=""></span></summary><p>You can protect access to the app with a passcode and optional Face ID or Touch ID. When the app passcode is on, certain quick actions are restricted.</p></details>
+        <details><summary>Is Dozpi a subscription?<span class="plusminus" aria-hidden="true"></span></summary><p>No. Dozpi is a one-time purchase. All of its features are included.</p></details>
+        <details><summary>Do I need an account?<span class="plusminus" aria-hidden="true"></span></summary><p>No registration or Dozpi account is needed. You can get started directly on your iPhone.</p></details>
+        <details><summary>Does Dozpi work offline?<span class="plusminus" aria-hidden="true"></span></summary><p>Yes. Medication schedules, treatment records and local reminders work without an internet connection.</p></details>
+        <details><summary>Can I manage medications for my family?<span class="plusminus" aria-hidden="true"></span></summary><p>Yes. Create individual profiles for the people you care about and manage their medication records on your device.</p></details>
+        <details><summary>Can I add medications by taking a photo?<span class="plusminus" aria-hidden="true"></span></summary><p>Yes. Scan a medication package to help fill in its details, or enter them manually. Review the details before saving.</p></details>
+        <details><summary>Where is my health data stored?<span class="plusminus" aria-hidden="true"></span></summary><p>Dozpi stores records locally on your iPhone. Version 1.0 does not sync them to Dozpi servers or through CloudKit.</p></details>
+        <details><summary>Can I protect my information?<span class="plusminus" aria-hidden="true"></span></summary><p>You can protect access to the app with a passcode and optional Face ID or Touch ID. When the app passcode is on, certain quick actions are restricted.</p></details>
       </div>
       <div class="pills-front" aria-hidden="true"></div>
     </section>
@@ -120,8 +122,9 @@
   </main>
 
   <footer class="footer">
+    <svg class="footer-arc" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100Q50 -100 100 100Z"/></svg>
     <img class="brand-mark" src="assets/imgUnion.svg" width="60" height="66" alt="Dozpi">
-    <nav aria-label="Footer"><button type="button" data-info="privacy">Privacy Policy</button><button type="button" data-info="terms">Terms of Use</button><button type="button" data-info="support">Support</button><button type="button" data-info="contact">Contact</button></nav>
+    <nav aria-label="Footer"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="support.html">Support</a><a href="contact.html">Contact</a></nav>
     <p>Dozpi is a medication tracking and reminder tool. It does not provide medical advice, diagnosis or treatment.<br class="desktop-break"> Always follow the instructions of your healthcare professional.</p>
     <p>© 2026 Dozpi. All rights reserved.</p>
   </footer>

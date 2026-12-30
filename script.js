@@ -3,11 +3,7 @@
 // No network calls, tracking, cookies, or runtime dependencies.
 // Replace these values with the approved release URLs when available.
 const releaseLinks = {
-  appStore: "",
-  privacy: "",
-  terms: "",
-  support: "",
-  contact: ""
+  appStore: ""
 };
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -15,11 +11,7 @@ const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 
 const dialog = document.querySelector("#info-dialog");
 const info = {
-  download: ["Coming to iOS", "Dozpi is preparing for release. The App Store link will be available at launch."],
-  privacy: ["Privacy Policy", "Dozpi version 1.0 is designed to work locally on your iPhone without a Dozpi account or a Dozpi-operated server. The full approved privacy policy will be available here before release."],
-  terms: ["Terms of Use", "Dozpi is a medication tracking and reminder tool, not a medical advice or treatment service. The full terms will be available here before release."],
-  support: ["Support", "The Dozpi support contact will be available here before release."],
-  contact: ["Contact", "The Dozpi contact details will be available here before release."]
+  download: ["Coming to iOS", "Dozpi is preparing for release. The App Store link will be available at launch."]
 };
 function openInfo(kind) {
   const url = releaseLinks[kind === "download" ? "appStore" : kind];
@@ -33,7 +25,6 @@ function openInfo(kind) {
   dialog.showModal();
 }
 document.querySelectorAll("[data-download]").forEach(el => el.addEventListener("click", () => openInfo("download")));
-document.querySelectorAll("[data-info]").forEach(el => el.addEventListener("click", () => openInfo(el.dataset.info)));
 dialog.querySelectorAll(".dialog-close,.dialog-ok").forEach(el => el.addEventListener("click", () => dialog.close()));
 dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
 
@@ -301,7 +292,7 @@ for (const details of document.querySelectorAll(".faq details")) {
     const border = details.offsetHeight - details.clientHeight;
     const to = opening ? details.offsetHeight : summary.offsetHeight + border;
     details.style.overflow = "hidden";
-    running = details.animate([{height: from + "px"}, {height: to + "px"}], {duration: 320, easing: "cubic-bezier(.22,1,.36,1)"});
+    running = details.animate([{height: from + "px"}, {height: to + "px"}], {duration: 620, easing: "cubic-bezier(.65,0,.25,1)"});
     running.onfinish = () => {
       details.style.overflow = "";
       if (!opening) details.open = false;
@@ -310,3 +301,44 @@ for (const details of document.querySelectorAll(".faq details")) {
     };
   });
 }
+
+// Scroll-linked details of the lower page: the price panel tilts in depth, the footer's arc flattens.
+const pricingPanel = document.querySelector(".pricing-panel");
+const footer = document.querySelector(".footer");
+const arc = document.querySelector(".footer-arc");
+let decorFrame = 0;
+function decorate() {
+  decorFrame = 0;
+  const clamp = v => Math.max(-1, Math.min(1, v));
+  const panel = pricingPanel.parentElement.getBoundingClientRect();
+  // -1 above the middle of the window, 0 centred, 1 below it.
+  const q = reducedMotion.matches ? 0 : clamp((panel.top + panel.height / 2 - innerHeight / 2) / ((innerHeight + panel.height) / 2));
+  pricingPanel.style.setProperty("--q", q.toFixed(4));
+  const box = footer.getBoundingClientRect();
+  const shown = Math.max(0, Math.min(1, (innerHeight - box.top) / Math.min(box.height, innerHeight)));
+  arc.style.height = (reducedMotion.matches ? 0 : (1 - shown) * Math.min(160, innerWidth * .11)).toFixed(1) + "px";
+}
+const requestDecor = () => { decorFrame ||= requestAnimationFrame(decorate); };
+for (const event of ["scroll", "resize", "load"]) window.addEventListener(event, requestDecor, {passive: true});
+reducedMotion.addEventListener("change", requestDecor);
+decorate();
+
+// Price in the visitor's currency. The country comes from the hosting provider's own header (api/geo.js).
+// These points are placeholders until they are matched with the App Store Connect price tier.
+const prices = {
+  US: "$0.99", GB: "£0.99", CH: "CHF 1.00", RU: "99 ₽", BY: "2,99 Br", KZ: "499 ₸", UA: "39,99 ₴", PL: "4,99 zł", CZ: "25 Kč",
+  SE: "12 kr", NO: "12 kr", DK: "9 kr", TR: "₺39,99", GE: "$0.99", AE: "AED 3.99", IL: "₪3.90", IN: "₹99", CN: "¥8", JP: "¥160",
+  KR: "₩1,500", CA: "CA$1.39", AU: "A$1.49", NZ: "NZ$1.69", BR: "R$ 5,90", MX: "MX$19"
+};
+async function localPrice() {
+  let country = new URLSearchParams(location.search).get("country");
+  if (!country) {
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; // no edge functions locally
+    try { country = (await (await fetch("api/geo")).json()).country; } catch { return; }
+  }
+  const text = prices[String(country).toUpperCase()];
+  if (!text) return; // the euro price of the design stays
+  const price = document.querySelector(".price");
+  price.innerHTML = `<span class="price-text">${text}</span>`;
+}
+localPrice();
