@@ -1,6 +1,6 @@
 # Dozpi website
 
-First website iteration based on the 1920px Figma frame [254:5431](https://www.figma.com/design/3rT8Yg51qWNEcJc8JaZjdn/Dozpi?node-id=254-5431). Static HTML/CSS/JavaScript with no framework, build step, backend, third-party scripts, analytics or cookies.
+Static HTML/CSS/JavaScript built from the 1920 px Figma frame [254:5431](https://www.figma.com/design/3rT8Yg51qWNEcJc8JaZjdn/Dozpi?node-id=254-5431). No framework, build step, backend, third-party scripts, analytics or cookies.
 
 ## Run locally
 
@@ -8,31 +8,50 @@ First website iteration based on the 1920px Figma frame [254:5431](https://www.f
 python3 -m http.server 8080
 ```
 
-Open http://localhost:8080. No dependencies are required for the website itself.
+## Deployment
 
-## Visual and motion implementation
+Vercel is connected to this repository. `main` is production (https://dozpi-web.vercel.app); every other branch gets a preview deployment. Merge into `main` only after visual approval.
 
-- Figma colors, section sequence, wording, type family and desktop spacing. Fraunces is local; SF Pro is used on Apple platforms via the system font, with locally hosted Inter elsewhere.
-- The 1920px reference is the only web layout available; tablet and mobile breakpoints are proposed responsive adaptations.
-- The supplied three RGBA sheets are sliced into 30 separate transparent WebP assets. A light alpha-noise cleanup preserves the source silhouette and pixels. See `scripts/split-pills.py` for repeatable extraction from the original three sheets.
-- 73 sprite instances use the 30 original images at 1.48× the original widths, with irregular positions across three depth planes. The rear and middle planes remain sharp; only foreground sprites use a 2.7px desktop blur. All visible sprites respond to a continuous bounded magnetic field and frame-rate-independent critically damped spring. Fine-pointer discrete wheel scrolling eases toward the target; touch and small trackpad events retain native momentum. Reduced motion uses a static composition.
-- Phone and feature animations are built from HTML/CSS, not flattened Figma screenshots. They are illustrative loops; no real medication records are created and no data is stored. Offscreen demo timers pause; reduced motion uses static states.
-- The hero demonstrates the medication entry flow. The other panels demonstrate a reminder, timeline/calendar and treatment history. The add flow now follows the actual iOS ConversationScript and AddFlow.swift at c48a377: kind → scan/manual → check name and strength → schedule (including a two-column Time sheet) → Add. Timeline uses the three-tab segmented control and native status wording. The web reconstruction is illustrative, not a native iOS render; exact font rasterization, remaining component geometry and motion must still be reviewed against the device.
-- As the iOS app is not yet released, App Store, approved policy/terms, support and contact destinations are deliberately unset in `script.js` (`releaseLinks`). Buttons open clear pre-release notices instead of fake destinations. Replace these with approved URLs before publishing.
+## Files
 
-The website is a separate repository from the iOS application. Do not copy iOS project files here.
+| File | Contents |
+| --- | --- |
+| `index.html`, `styles.css` | Page. `--u` is one Figma pixel of the 1920 px frame; tablet and phone layouts are adaptations of it. |
+| `script.js` | Info dialog, floating pills, magnet, wheel smoothing, FAQ. |
+| `motion.js` | Springs with the `(duration, bounce)` pairs of `DozpiMotion.swift` and the pausable demo runner. |
+| `app.js`, `app.css` | Dozpi screens in the app's 375 × 812 pt coordinate system and the five looping scenarios. |
+| `assets/type` | Headings and price as Figma outlines (the display optical size of Fraunces). Change the text there, and the hidden text in `index.html`, together. |
+| `assets/ui` | Original icons from the iOS asset catalogue and the Figma file. |
+| `assets/sketch` | Hand-drawn phone and card strokes from Figma. |
+| `assets/pills` | 30 original pill images, sliced by `scripts/split-pills.py`. |
+
+## Demonstrations
+
+Nothing is stored or sent; all data is illustrative. Screen copy, sheets and dose statuses follow the iOS sources at `28a9025`, including the 20-minute quick-mark window: future and overdue doses have no active checkbox.
+
+- Hero: Home → Add new → Medication → Enter manually → name and strength → Dose, Unit, Time and Remind before sheets → Add → updated Home.
+- Add card: the Figma card, then the same conversation continuing.
+- Reminder card: notification with `Taken`, `Skip`, `Remind in 10 min`.
+- Timeline card: Medication Details dose history with day changes.
+- Recovery phone: Timeline → Treatments → Cold & Flu → Measurements.
+
+Demos pause off screen and in hidden tabs. With reduced motion the page is static.
+
+The screens are a web reconstruction, not captures of the native app. On non-Apple systems the system fonts fall back, so line breaks inside the demos can differ.
 
 ## Verification
 
-The 30 extracted sprites were visually inspected together against the dark green background. All HTML/CSS/JS asset references, all sprite names, and JavaScript syntax were validated. A browser smoke test is included at `scripts/smoke-test.cjs`. It covers responsive widths 1920, 1440, 768, 390 and 320, FAQ, dialogs, animation phase changes, cursor attraction and return, and pausing offscreen.
-
-Run it in a development environment with Playwright and its Chromium browser installed:
+Needs Node 22 and Google Chrome; no packages. Serve the folder on port 8753, then:
 
 ```sh
-# Start the server in a separate terminal:
-python3 -m http.server 8753
-# With Playwright installed:
-node scripts/smoke-test.cjs
+node scripts/motion-test.cjs
+node scripts/smoke-test.mjs
 ```
 
-The current build environment did not contain a working Chromium executable and the browser download was blocked. The browser test is therefore pending, as is visual review of all responsive layouts, Safari, animation timing and the exact iOS UI.
+The browser test covers nine widths from 1920 to 320 px (overflow, clipped headings, console errors), dialog and FAQ, magnet attraction and return, a full cycle of every demo and pausing off screen.
+
+Not yet checked: Safari, physical iPhones and iPads.
+
+## Before publishing
+
+App Store, privacy, terms, support and contact destinations are still unset in `releaseLinks` (`script.js`); the buttons show pre-release notices.

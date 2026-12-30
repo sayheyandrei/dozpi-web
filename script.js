@@ -10,7 +10,7 @@ const releaseLinks = {
   contact: ""
 };
 
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 
 const dialog = document.querySelector("#info-dialog");
@@ -37,115 +37,6 @@ document.querySelectorAll("[data-info]").forEach(el => el.addEventListener("clic
 dialog.querySelectorAll(".dialog-close,.dialog-ok").forEach(el => el.addEventListener("click", () => dialog.close()));
 dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
 
-const resize = new ResizeObserver(entries => {
-  for (const {target, contentRect} of entries) target.style.setProperty("--phone-scale", contentRect.width / 375);
-});
-document.querySelectorAll(".phone-viewport").forEach(el => resize.observe(el));
-
-// Carefully staggered phone/interface demonstrations. Each component keeps its
-// elapsed phase when scrolled away; no hidden animation timers.
-const sequences = {
-  add: [[0,3900],[1,3000],[2,650],[3,3400],[4,650],[5,1700],[6,2200],[7,650],[8,2500],[9,1800],[10,1600],[11,2600],[12,650],[13,4500]],
-  "feature-add": [[0,3800],[1,5000],[2,1900]],
-  reminder: [[0,4300],[1,1100],[2,2400]],
-  timeline: [[0,4500],[1,4500]],
-  recovery: [[0,4500],[1,1000],[2,5200]]
-};
-class Demo {
-  constructor(node) {
-    this.node = node;
-    this.sequence = sequences[node.dataset.demo];
-    this.index = 0;
-    this.remaining = this.sequence[0][1];
-    this.visible = false;
-    this.timer = null;
-    this.scrollFrame = 0;
-    this.render(this.sequence[0][0], true);
-  }
-  pause() {
-    this.node.classList.add("demo-paused");
-    if (this.timer !== null) {
-      clearTimeout(this.timer);
-      this.timer = null;
-      this.remaining = Math.max(50, this.end - performance.now());
-    }
-    cancelAnimationFrame(this.scrollFrame);
-  }
-  reset() {
-    this.pause();
-    this.index = 0;
-    this.remaining = this.sequence[0][1];
-    this.render(this.sequence[0][0], true);
-  }
-  render(phase, immediate = false) {
-    const n = this.node;
-    n.dataset.phase = phase;
-    if (n.dataset.demo === "add") {
-      const completed = phase === 13;
-      n.querySelector(".medicine-count").textContent = completed ? "6 active medications" : "5 active medications";
-      n.querySelector(".remaining").textContent = completed ? "5" : "4";
-      n.querySelector(".dose-total").textContent = completed ? "6" : "5";
-      // Keep message nodes stable while collapsing only the currently answered controls.
-      for (const row of n.querySelectorAll("[data-show]")) {
-        const shown = phase >= +row.dataset.show && phase <= +(row.dataset.until || 13);
-        row.classList.toggle("revealed",shown);
-      }
-      n.dataset.stage = phase >= 8 ? "3" : phase >= 3 ? "2" : "1";
-      if (phase === 0) {
-        n.querySelector(".conversation").scrollTop = 0;
-      } else if (phase !== 13) {
-        this.follow(immediate);
-      }
-      n.querySelector(".schedule-time").textContent = phase >= 11 ? "08:00" : "09:00";
-    }
-    if (n.dataset.demo === "timeline") {
-      n.querySelector(".upcoming-label").textContent = phase === 1 ? "Overdue" : "In 2 hours";
-    }
-  }
-  follow(immediate) {
-    const pane = this.node.querySelector(".conversation");
-    const start = pane.scrollTop;
-    cancelAnimationFrame(this.scrollFrame);
-    const t0 = performance.now(), duration = immediate ? 0 : 780;
-    function tick(now) {
-      const k = duration ? Math.min(1,(now-t0)/duration) : 1;
-      const ease = 1-Math.pow(1-k,3);
-      // The target follows the expanding message groups as their heights settle.
-      const bottom = Math.max(0,pane.scrollHeight-pane.clientHeight);
-      pane.scrollTop = start+(bottom-start)*ease;
-      if (k < 1) this.scrollFrame = requestAnimationFrame(tick.bind(this));
-    }
-    this.scrollFrame = requestAnimationFrame(tick.bind(this));
-  }
-  sync() {
-    if (reduced.matches) { this.reset(); return; }
-    if (!this.visible || document.hidden) { this.pause(); return; }
-    this.node.classList.remove("demo-paused");
-    if (this.timer !== null) return;
-    if (this.node.dataset.demo === "add" && this.index > 0) this.follow(false);
-    this.end = performance.now() + this.remaining;
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      this.index = (this.index + 1) % this.sequence.length;
-      const [phase, duration] = this.sequence[this.index];
-      this.remaining = duration;
-      this.render(phase);
-      this.sync();
-    }, this.remaining);
-  }
-}
-const demos = new Map(Array.from(document.querySelectorAll("[data-demo]"), node => [node, new Demo(node)]));
-const visibility = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    const demo = demos.get(entry.target);
-    demo.visible = entry.isIntersecting;
-    demo.sync();
-  }
-}, {threshold:0.18});
-demos.forEach((_, node) => visibility.observe(node));
-document.addEventListener("visibilitychange", () => demos.forEach(d => d.sync()));
-reduced.addEventListener("change", () => demos.forEach(d => d.sync()));
-
 // Original assets, with intentionally uneven positions, three depth planes and
 // fixed resting coordinates. [sprite, x%, y%, width@1920, rotation, depth]
 const layouts = {
@@ -157,8 +48,8 @@ const layouts = {
     ["capsule-02",32,93,65,-40,"far"], ["softgel-08",67,87,76,15,"far"]
   ],
   add: [["capsule-09",8,9,91,20,"far"],["softgel-03",96,15,132,22,"mid"],["tablet-05",0,86,180,-18,"near"],["softgel-09",50,91,82,-10,"far"]],
-  reminder: [["tablet-02",19,12,93,14,"far"],["capsule-06",96,68,158,35,"near"],["softgel-10",2,93,155,-25,"mid"],["capsule-04",57,91,70,25,"far"]],
-  timeline: [["softgel-07",6,15,128,22,"mid"],["tablet-04",97,15,210,-28,"near"],["capsule-07",65,95,81,12,"far"],["tablet-10",10,95,95,-18,"far"]],
+  reminder: [["tablet-02",19,12,93,14,"far"],["capsule-06",99,86,158,35,"near"],["softgel-10",2,93,155,-25,"mid"],["capsule-04",57,91,70,25,"far"]],
+  timeline: [["softgel-07",6,15,128,22,"mid"],["tablet-04",100,3,190,-28,"near"],["capsule-07",65,95,81,12,"far"],["tablet-10",10,95,95,-18,"far"]],
   recovery: [["tablet-01",13,23,105,-20,"far"],["capsule-10",88,26,155,8,"mid"],["softgel-06",4,68,242,22,"near"],["tablet-06",89,84,108,14,"far"],["capsule-01",24,91,82,15,"far"],["softgel-01",98,52,234,-24,"near"]],
   faq: [["softgel-04",4,18,120,21,"far"],["capsule-03",98,71,200,-10,"near"]],
   closing: [["capsule-05",13,24,110,15,"far"],["tablet-08",85,15,110,14,"mid"],["softgel-09",2,72,200,-25,"near"],["capsule-09",96,92,155,15,"near"]]
@@ -172,17 +63,18 @@ const extraLayouts = {
     ["softgel-03",90,83,115,22,"far"],["capsule-06",59,97,135,-18,"far"]
   ],
   add: [["tablet-09",4,7,108,24,"far"],["capsule-02",72,4,125,-28,"mid"],["softgel-07",98,53,138,20,"mid"],["capsule-05",16,98,118,22,"mid"],["tablet-04",94,90,160,-21,"near"]],
-  reminder: [["softgel-05",5,15,88,-12,"far"],["tablet-07",73,6,104,-32,"mid"],["capsule-03",2,60,178,38,"near"],["softgel-02",87,94,105,6,"far"]],
+  reminder: [["softgel-05",5,15,88,-12,"far"],["tablet-07",73,6,104,-32,"mid"],["capsule-03",0,92,178,38,"near"],["softgel-02",87,94,105,6,"far"]],
   timeline: [["capsule-01",26,5,95,32,"far"],["softgel-10",75,5,111,14,"mid"],["tablet-06",2,76,145,-6,"near"],["capsule-08",95,76,107,21,"mid"],["softgel-04",43,96,98,35,"far"]],
   recovery: [["capsule-05",2,9,142,24,"mid"],["tablet-03",95,9,132,34,"far"],["softgel-08",14,44,109,-16,"mid"],["tablet-10",85,56,123,17,"mid"],["capsule-04",12,94,119,-26,"mid"],["softgel-02",95,97,170,15,"near"]],
   faq: [["tablet-05",0,45,165,18,"near"],["capsule-10",93,14,100,-15,"far"],["softgel-01",2,85,100,16,"mid"],["tablet-07",91,96,88,-24,"far"]],
   closing: [["softgel-06",2,6,127,12,"mid"],["capsule-07",97,31,133,37,"mid"],["tablet-02",11,87,104,-15,"far"],["softgel-04",88,73,125,-12,"mid"]]
 };
 for (const key of Object.keys(extraLayouts)) layouts[key].push(...extraLayouts[key]);
+// Three planes: small and sharp behind the content, the sharp main layer, and a soft foreground.
 const depths = {
-  far:{blur:0,opacity:.8,pull:34,radius:340},
-  mid:{blur:0,opacity:1,pull:55,radius:440},
-  near:{blur:2.7,opacity:.96,pull:76,radius:535}
+  far:{blur:0,opacity:.8,pull:48,radius:420},
+  mid:{blur:0,opacity:1,pull:78,radius:500},
+  near:{blur:2.5,opacity:.96,pull:118,radius:580}
 };
 const pills = [];
 const sections = new Set();
@@ -226,7 +118,7 @@ function resetPills() {
   }
 }
 function wake() {
-  if (!frame && !document.hidden && !reduced.matches && finePointer.matches) {
+  if (!frame && !document.hidden && !reducedMotion.matches && finePointer.matches) {
     lastTime = 0;
     frame = requestAnimationFrame(movePills);
   }
@@ -238,9 +130,18 @@ function spring(value, velocity, target, dt) {
   const decay = Math.exp(-omega*dt);
   return [target+(e+v*dt)*decay,(velocity-omega*v*dt)*decay];
 }
+// Magnet strength grows the whole way as the cursor approaches. It only eases off within the last
+// CORE pixels, so a cursor resting on a pill never makes the direction flip.
+const CORE = 100;
+function attraction(dx, dy, pull, radius) {
+  const distance = Math.hypot(dx, dy);
+  if (distance >= radius || distance === 0) return [0, 0];
+  const strength = Math.min(distance, pull * (1 - distance / radius) ** 2 * Math.min(1, distance / CORE));
+  return [dx / distance * strength, dy / distance * strength];
+}
 function movePills(time) {
   frame = 0;
-  if (document.hidden || reduced.matches || !finePointer.matches) {resetPills();return;}
+  if (document.hidden || reducedMotion.matches || !finePointer.matches) {resetPills();return;}
   const dt = lastTime ? Math.min(.05,(time-lastTime)/1000) : 1/60;
   lastTime = time;
   let moving = false;
@@ -255,12 +156,7 @@ function movePills(time) {
     const m = measurements[i];
     let tx=0,ty=0;
     if (pointer && m) {
-      const dx=pointer.x-m.cx,dy=pointer.y-m.cy, radius=p.depth.radius*scale;
-      const u=Math.hypot(dx,dy)/radius;
-      if (u<1) {
-        const gain=(1-u)**2 * (p.depth.pull*scale/radius) * 6.75;
-        tx=dx*gain;ty=dy*gain;
-      }
+      [tx,ty]=attraction(pointer.x-m.cx,pointer.y-m.cy,p.depth.pull*scale,p.depth.radius*scale);
     }
     [p.x,p.vx]=spring(p.x,p.vx,tx,dt);
     [p.y,p.vy]=spring(p.y,p.vy,ty,dt);
@@ -272,7 +168,7 @@ function movePills(time) {
   if (moving) frame=requestAnimationFrame(movePills);
 }
 window.addEventListener("pointermove",e => {
-  if (e.pointerType === "touch" || reduced.matches || !finePointer.matches) return;
+  if (e.pointerType === "touch" || reducedMotion.matches || !finePointer.matches) return;
   pointer={x:e.clientX,y:e.clientY};wake();
 },{passive:true});
 document.addEventListener("pointerleave",()=>{pointer=null;wake();});
@@ -280,7 +176,7 @@ window.addEventListener("blur",()=>{pointer=null;wake();});
 window.addEventListener("scroll",wake,{passive:true});
 window.addEventListener("resize",wake,{passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)resetPills();});
-reduced.addEventListener("change",resetPills);
+reducedMotion.addEventListener("change",resetPills);
 finePointer.addEventListener("change",resetPills);
 
 // Smooth discrete wheel steps. Touch scrolling and native trackpad gestures keep
@@ -304,7 +200,7 @@ function scrollWheel(t) {
   wheelFrame=requestAnimationFrame(scrollWheel);
 }
 window.addEventListener("wheel",e=>{
-  if(reduced.matches||!finePointer.matches||e.ctrlKey||e.shiftKey||!e.cancelable||
+  if(reducedMotion.matches||!finePointer.matches||e.ctrlKey||e.shiftKey||!e.cancelable||
      Math.abs(e.deltaX)>Math.abs(e.deltaY)||dialog.open) {stopWheel();return;}
   // Small fractional pixel deltas come from a touchpad, whose momentum is already smooth.
   if(e.deltaMode===0 && (Math.abs(e.deltaY)<45 || !Number.isInteger(e.deltaY))) {stopWheel();return;}
@@ -318,5 +214,31 @@ window.addEventListener("wheel",e=>{
   if(!wheelFrame)wheelFrame=requestAnimationFrame(scrollWheel);
 },{passive:false});
 for(const event of ["pointerdown","touchstart","keydown","resize","blur","hashchange"])window.addEventListener(event,stopWheel,{passive:true});
-reduced.addEventListener("change",stopWheel);
+reducedMotion.addEventListener("change",stopWheel);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopWheel();});
+
+// Questions open and close by height instead of jumping.
+for (const details of document.querySelectorAll(".faq details")) {
+  const summary = details.querySelector("summary");
+  let running = null;
+  summary.addEventListener("click", event => {
+    if (reducedMotion.matches) return;
+    event.preventDefault();
+    const from = details.offsetHeight;
+    const opening = !details.open || details.classList.contains("closing-answer");
+    running?.cancel();
+    details.open = true;
+    details.classList.toggle("closing-answer", !opening);
+    details.style.height = "";
+    const border = details.offsetHeight - details.clientHeight;
+    const to = opening ? details.offsetHeight : summary.offsetHeight + border;
+    details.style.overflow = "hidden";
+    running = details.animate([{height: from + "px"}, {height: to + "px"}], {duration: 320, easing: "cubic-bezier(.22,1,.36,1)"});
+    running.onfinish = () => {
+      details.style.overflow = "";
+      if (!opening) details.open = false;
+      details.classList.remove("closing-answer");
+      running = null;
+    };
+  });
+}
