@@ -81,17 +81,19 @@
   }
   // Elements arrive one after another, rising out of a soft blur.
   function reveal(demo, els, {step = 70, x = 0, y = 18, ms = 560, delay = 0} = {}) {
-    Array.from(els).forEach((el, i) => demo.anim(el, [{opacity: 0, translate: `${x}px ${y}px`, filter: "blur(7px)", offset: 0}], {...DZ.out(ms), delay: delay + i * step, fill: "backwards"}));
+    Array.from(els).forEach((el, i) => demo.anim(el, [{opacity: 0, translate: `${x}px ${y}px`, filter: "blur(3px)", offset: 0}], {...DZ.out(ms), delay: delay + i * step, fill: "backwards"}));
   }
   // Camera move inside a screen. Always return to 1 before aiming somewhere else.
+  // ZOOM scales down every push-in at once; call sites keep their relative strengths.
+  const ZOOM = .45;
   function camera(demo, el, origin, scale, ms = 1100) {
     if (scale !== 1) el.style.transformOrigin = origin;
-    return demo.to(el, {scale: String(scale)}, DZ.cine(ms)).finished;
+    return demo.to(el, {scale: (1 + (scale - 1) * ZOOM).toFixed(3)}, DZ.cine(ms)).finished;
   }
   // The screen underneath steps back and softens while something is presented over it.
   function depth(demo, el, on, ms = 760) {
     if (on) el.style.transformOrigin = "50% 50%";
-    return demo.to(el, {scale: on ? ".9" : "1", filter: on ? "blur(5px) brightness(.72)" : "blur(0px) brightness(1)", borderRadius: on ? "44px" : "0px"}, DZ.cine(ms)).finished;
+    return demo.to(el, {scale: on ? ".9" : "1", filter: on ? "blur(2px) brightness(.8)" : "blur(0px) brightness(1)", borderRadius: on ? "44px" : "0px"}, DZ.cine(ms)).finished;
   }
   // A soft lime halo that calls out what has just changed.
   function glow(demo, el) {
@@ -109,7 +111,7 @@
     const height = node.offsetHeight;
     follow(demo, pane);
     node.style.transformOrigin = node.classList.contains("reply") ? "100% 50%" : "0 50%";
-    return demo.anim(node, [{height: "0px", minHeight: "0px", marginBottom: "0px", opacity: 0, transform: "translateY(22px) scale(.9)", filter: "blur(6px)", overflow: "hidden"}, {height: height + "px", minHeight: "0px", opacity: 1, transform: "none", filter: "blur(0px)", overflow: "hidden"}], DZ.out(ms + 140)).finished;
+    return demo.anim(node, [{height: "0px", minHeight: "0px", marginBottom: "0px", opacity: 0, transform: "translateY(22px) scale(.9)", filter: "blur(2.5px)", overflow: "hidden"}, {height: height + "px", minHeight: "0px", opacity: 1, transform: "none", filter: "blur(0px)", overflow: "hidden"}], DZ.out(ms + 140)).finished;
   }
   async function collapse(demo, node) {
     const height = node.offsetHeight;
@@ -286,7 +288,7 @@
       const value = $(el, ".value");
       value.textContent = text;
       value.classList.remove("placeholder");
-      demo.anim(value, [{opacity: 0, transform: "translateY(14px)", filter: "blur(5px)"}, {opacity: 1, transform: "none", filter: "blur(0px)"}], DZ.out(380));
+      demo.anim(value, [{opacity: 0, transform: "translateY(14px)", filter: "blur(2px)"}, {opacity: 1, transform: "none", filter: "blur(0px)"}], DZ.out(380));
       glow(demo, el);
     };
     const save = $(flow, ".save");
@@ -320,7 +322,7 @@
     homeEl.remove();
     const updated = html(home(after));
     screen.prepend(updated);
-    Object.assign(updated.style, {scale: ".9", filter: "blur(5px) brightness(.72)", borderRadius: "44px"});
+    Object.assign(updated.style, {scale: ".9", filter: "blur(2px) brightness(.8)", borderRadius: "44px"});
     depth(demo, updated, false, 1000);
     await demo.to(flow, {transform: "translateY(100%)"}, DZ.spring(.5, 0)).finished;
     flow.remove();
@@ -336,7 +338,7 @@
     const fresh = html(home(before));
     fresh.style.opacity = "0";
     screen.append(fresh);
-    demo.anim(fresh, [{scale: "1.06", filter: "blur(8px)"}, {scale: "1", filter: "blur(0px)"}], DZ.cine(1100));
+    demo.anim(fresh, [{scale: "1.025", filter: "blur(3px)"}, {scale: "1", filter: "blur(0px)"}], DZ.cine(1100));
     await demo.to(fresh, {opacity: "1"}, DZ.inOut(700)).finished;
     updated.remove();
   }
@@ -370,7 +372,7 @@
     const old = $(pane, ".talk-inner");
     await demo.anim(old, [{opacity: 1}, {opacity: 0}], {...DZ.out(260), fill: "forwards"}).finished;
     buildChatCard(demo);
-    await demo.anim($(stage, ".talk-inner"), [{opacity: 0, translate: "0 16px", filter: "blur(8px)"}, {opacity: 1, translate: "0 0", filter: "blur(0px)"}], DZ.out(520)).finished;
+    await demo.anim($(stage, ".talk-inner"), [{opacity: 0, translate: "0 16px", filter: "blur(3px)"}, {opacity: 1, translate: "0 0", filter: "blur(0px)"}], DZ.out(520)).finished;
   }
 
   /* ───────── Feature: reminder notification ───────── */
@@ -454,7 +456,7 @@
       const side = day > +$(stage, ".day-cell.selected").dataset.day ? 1 : -1;
       touch(demo, $(stage, `.day-cell[data-day="${day}"]`));
       await demo.wait(260);
-      demo.anim(rows, [{opacity: 1, translate: "0 0", filter: "blur(0px)"}, {opacity: 0, translate: `${-46 * side}px 0`, filter: "blur(6px)"}], {...DZ.inOut(200), fill: "forwards"});
+      demo.anim(rows, [{opacity: 1, translate: "0 0", filter: "blur(0px)"}, {opacity: 0, translate: `${-46 * side}px 0`, filter: "blur(2.5px)"}], {...DZ.inOut(200), fill: "forwards"});
       const moving = selectDay(demo, day, true);
       await demo.wait(270);
       rows.innerHTML = historyRows(day);
